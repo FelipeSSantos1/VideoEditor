@@ -1,0 +1,99 @@
+"""Configuração compartilhada. Todo script recebe a pasta da corrida como 1º argumento:
+    .venv/bin/python scripts/03_calcular_cortes.py ~/Documents/Streaming/20261208
+Os dados da corrida (início, pista, carro…) ficam em <pasta>/corrida.json, criado pelo 00_baixar.py."""
+import json, sys
+from pathlib import Path
+
+EDITOR = Path(__file__).resolve().parents[1]         # pasta _editor
+STREAMING = EDITOR.parent                            # onde ficam as pastas das corridas
+VINHETA = EDITOR / "assets" / "introdicao.MP4"       # PASSO 7: fim do vídeo completo
+VINHETA_4K60 = EDITOR / "assets" / "vinheta_4k60.mp4"
+YTDLP = EDITOR / "bin" / "yt-dlp_macos"
+
+if Path(sys.argv[0]).name != "00_baixar.py":
+    if len(sys.argv) < 2:
+        raise SystemExit(f"uso: python {Path(sys.argv[0]).name} <pasta da corrida>")
+    ROOT = Path(sys.argv[1]).expanduser().resolve()
+    INFO = json.loads((ROOT / "corrida.json").read_text())
+    VIDEO = ROOT / "rawvideo.mp4"
+    SKIP_INICIO = INFO["inicio_s"]                   # PASSO 0: descarta intro/classificação
+    EDICAO = ROOT / "edicao"
+    TRANSCRICAO = EDICAO / "transcricao"
+    CORTES = EDICAO / "cortes"
+    SAIDA = EDICAO / "saida"
+    LOGS = EDICAO / "logs"
+
+WHISPER_MODEL = "mlx-community/whisper-large-v3-mlx"
+IDIOMA = "pt"
+
+# PASSO 3
+PRE_PADRAO = 20      # s antes da fala
+POS_FALA = 5         # s depois do fim da fala
+GAP_UNIR = 5         # une trechos a menos de X s
+
+# PASSO 4
+ALVO_MIN = 20 * 60
+ALVO_MAX = 25 * 60
+XFADE = 0.5
+
+# Encoder (Mac M1 Pro: sem NVENC -> VideoToolbox)
+VCODEC = ["-c:v", "h264_videotoolbox", "-b:v", "80M", "-maxrate", "120M",
+          "-profile:v", "high", "-pix_fmt", "yuv420p"]
+VCODEC_INTERMEDIARIO = ["-c:v", "h264_videotoolbox", "-b:v", "160M",
+                        "-profile:v", "high", "-pix_fmt", "yuv420p"]
+ACODEC = ["-c:a", "aac", "-b:a", "320k", "-ar", "48000"]
+
+# PASSO 6
+ABERTURA_DUR = 30
+ABERTURA_TOP = 5
+ABERTURA_TITULO = "O QUE VEM POR AÍ"     # vazio = sem título
+ABERTURA_FONTE = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
+ABERTURA_COR_FUNDO = "#FB1F42"
+ABERTURA_COR_TEXTO = "#FFFFFF"
+
+# PASSO 4 e 7: texto nos últimos FINAL_DUR s do vídeo completo (fim da corrida + vinheta),
+# junto com o card do YouTube que leva para a live completa. Mesmo estilo do título da abertura.
+FINAL_DUR = 10
+FINAL_TITULO = "A CORRIDA INTEIRA, SEM CORTES →"     # vazio = sem texto
+
+
+def seg(hms):
+    s = 0
+    for p in str(hms).split(":"):
+        s = s * 60 + float(p)
+    return s
+
+
+def proximo_livre(arq):
+    """arq se não existir; senão arq_v2, arq_v3… (nunca sobrescreve)."""
+    arq = Path(arq)
+    if not arq.exists():
+        return arq
+    n = 2
+    while (alvo := arq.with_name(f"{arq.stem}_v{n}{arq.suffix}")).exists():
+        n += 1
+    return alvo
+
+
+def carregar_momentos():
+    """Lê cortes/momentos.tsv (editável à mão). Colunas:
+    fala_inicio fala_fim categoria nota essencial(1/vazio) pre(s, opcional) descricao
+    [top (1..5)] [abertura_offset (s em relação à fala onde começa o lance na abertura)]
+    [pos (s depois do fim da fala; substitui POS_FALA)]"""
+    out = []
+    for linha in (CORTES / "momentos.tsv").read_text().splitlines():
+        if not linha.strip() or linha.startswith("#"):
+            continue
+        c = linha.split("\t") + [""] * 10
+        m = {"fala_inicio": seg(c[0]), "fala_fim": seg(c[1]), "categoria": c[2], "nota": int(c[3]),
+             "essencial": c[4] == "1", "descricao": c[6]}
+        if c[5]:
+            m["pre"] = float(c[5])
+        if c[7]:
+            m["top"] = int(c[7])
+        if c[8]:
+            m["abertura_offset"] = float(c[8])
+        if c[9]:
+            m["pos"] = float(c[9])
+        out.append(m)
+    return out

@@ -1,0 +1,20 @@
+# Editor de corridas LMU in VR
+
+Projeto que transforma a live de uma corrida (Le Mans Ultimate em VR, narrada em PT-BR) em vídeo de melhores momentos para o YouTube.
+Para uma corrida nova, use a skill `/nova-corrida` (roteiro completo em `.claude/skills/nova-corrida/SKILL.md`).
+
+## Estrutura
+- `scripts/`: pipeline numerado (00 baixar → 01 transcrever → 03 cortes → 04 corrida + FCPXML → 05 capítulos → 06 abertura → 07 juntar). `config.py` tem todos os parâmetros.
+- `assets/`: vinheta (`introdicao.MP4`) e a versão convertida para 4K60 (`vinheta_4k60.mp4`, reaproveitada).
+- `bin/yt-dlp_macos`: downloader.
+- `prompt_capa.md`: prompt da thumbnail (recebe a seção "Contexto para a capa" do youtube.md).
+- Ferramentas globais (instaladas uma vez): `python3` do Mac com `mlx-whisper` e `Pillow` (`/usr/bin/python3 -m pip install --user mlx-whisper pillow`) e `ffmpeg` do Homebrew. Rode sempre `python3 scripts/XX.py <pasta da corrida>`. Sem venv.
+- Cada corrida fica em `~/Documents/Streaming/<AAAAMMDD>/`. Durante a edição: `corrida.json`, `rawvideo.mp4` e `edicao/{transcricao,cortes,saida,logs}`. No fim (direto com `revisar=false`, o padrão; depois do OK com `revisar=true`): só `video_completo.mp4` e `youtube.md`.
+
+## Regras
+- Responda em português do Brasil.
+- Nunca sobrescreva arquivos. Os scripts geram `_v2`, `_v3`… sozinhos. Só apague na limpeza final da skill (com `revisar=false`, a própria chamada da skill autoriza; com `revisar=true`, depois do OK do usuário); fora disso, peça confirmação explícita.
+- Se algo falhar ou ficar ambíguo, pergunte em vez de adivinhar.
+- Renders longos (04, 06) rodam em background, com log em `edicao/logs/`.
+- Anote quanto tempo cada etapa levou e informe no final.
+- Mac M1 Pro: sem NVENC, encoder `h264_videotoolbox`.

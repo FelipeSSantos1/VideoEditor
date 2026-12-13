@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+
+# binário do downloader (baixe do GitHub do yt-dlp)
+bin/yt-dlp_macos
+
+# vinheta convertida para 4K60 (recriada sozinha pelo 07_juntar.py)
+assets/vinheta_4k60.mp4
+
+# Python
+__pycache__/
+*.pyc
+
+# configurações locais do Claude Code
+.claude/settings.local.json

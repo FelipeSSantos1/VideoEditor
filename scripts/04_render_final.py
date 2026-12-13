@@ -1,0 +1,63 @@
+"""PASSO 5: vídeo final + timeline FCPXML (DaVinci Resolve) a partir de cortes/cortes.json."""
+import json, subprocess
+from fractions import Fraction
+from config import *
+from render import juntar, gerar_titulo
+
+trechos = json.loads((CORTES / "cortes.json").read_text())
+SAIDA.mkdir(parents=True, exist_ok=True)
+
+# ---- FCPXML (só cortes; no Resolve: selecione tudo e Ctrl+T para adicionar dissolves)
+fps = Fraction(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                        "stream=r_frame_rate", "-of", "csv=p=0", str(VIDEO)]).decode().strip())
+dur_total = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                           "-of", "csv=p=0", str(VIDEO)]))
+fd = 1 / fps
+
+
+def rt(seg):  # segundos -> tempo racional em frames inteiros
+    frames = round(Fraction(seg) * fps)
+    return f"{frames * fd.numerator}/{fd.denominator}s"
+
+
+clips, offset = [], 0.0
+for t in trechos:
+    d = t["fim"] - t["inicio"]
+    clips.append(f'        <asset-clip ref="r2" offset="{rt(offset)}" start="{rt(t["inicio"])}" '
+                 f'duration="{rt(d)}" name="{VIDEO.name}" format="r1" tcFormat="NDF"/>')
+    offset += d
+xml = f'''<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE fcpxml>
+<fcpxml version="1.9">
+  <resources>
+    <format id="r1" frameDuration="{fd.numerator}/{fd.denominator}s" width="3840" height="2160"/>
+    <asset id="r2" name="{VIDEO.name}" start="0s" duration="{rt(dur_total)}" hasVideo="1" hasAudio="1"
+           format="r1" audioSources="1" audioChannels="2" audioRate="48000">
+      <media-rep kind="original-media" src="{VIDEO.as_uri()}"/>
+    </asset>
+  </resources>
+  <library>
+    <event name="Corrida editada">
+      <project name="Corrida - melhores momentos">
+        <sequence format="r1" duration="{rt(offset)}" tcStart="0s" tcFormat="NDF" audioLayout="stereo" audioRate="48k">
+          <spine>
+{chr(10).join(clips)}
+          </spine>
+        </sequence>
+      </project>
+    </event>
+  </library>
+</fcpxml>
+'''
+video = proximo_livre(SAIDA / "corrida_final.mp4")          # corrida_final.mp4, _v2, _v3…
+fcpxml = video.with_name(video.stem.replace("corrida_final", "timeline_final") + ".fcpxml")
+fcpxml.write_text(xml)
+print(f"FCPXML salvo: {fcpxml.name}")
+
+# texto final: começa FINAL_DUR s antes do fim do vídeo completo, então na corrida fica só
+# a parte que não cabe na vinheta (o 07 põe o mesmo texto na vinheta)
+vinheta_dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                             "-of", "csv=p=0", str(VINHETA)]))
+titulo = gerar_titulo(FINAL_TITULO, CORTES / "final_titulo.png") if FINAL_TITULO else None
+juntar([(t["inicio"], t["fim"]) for t in trechos], video,
+       sobrepor=titulo, sobrepor_ultimos=max(FINAL_DUR - vinheta_dur, 0.001))
