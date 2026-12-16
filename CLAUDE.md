@@ -4,12 +4,12 @@ Projeto que transforma a live de uma corrida (Le Mans Ultimate em VR, narrada em
 Para uma corrida nova, use a skill `/nova-corrida` (roteiro completo em `.claude/skills/nova-corrida/SKILL.md`).
 
 ## Estrutura
-- `scripts/`: pipeline numerado (00 baixar → 01 transcrever → 03 cortes → 04 corrida + FCPXML → 05 capítulos → 06 abertura → 07 juntar). `config.py` tem todos os parâmetros.
+- `scripts/`: pipeline numerado (00 baixar → 01 transcrever + 02 posição (OCR) → 03 cortes → 04 corrida + FCPXML → 05 capítulos → 06 abertura → 07 juntar). `config.py` tem todos os parâmetros.
 - `overlays/`: projetos HyperFrames (HTML → MOV transparente) da abertura e do card final, com a identidade visual do canal.
 - `assets/`: vinheta (`introdicao.MP4`) e a versão convertida para 4K60 (`vinheta_4k60.mp4`, reaproveitada).
 - `bin/yt-dlp_macos`: downloader.
 - `prompt_capa.md`: prompt da thumbnail (recebe a seção "Contexto para a capa" do youtube.md).
-- Ferramentas globais (instaladas uma vez): `python3` do Mac com `mlx-whisper` e `Pillow` (`/usr/bin/python3 -m pip install --user mlx-whisper pillow`) e `ffmpeg`, `node` e `uv` do Homebrew (o `node` roda o HyperFrames, que gera os overlays animados de `overlays/`; o `uv` roda o ACE-Step em `~/Projects/Playground/ACE-Step-1.5`, que gera a música da abertura). Rode sempre `python3 scripts/XX.py <pasta da corrida>`. Sem venv.
+- Ferramentas globais (instaladas uma vez): `python3` do Mac com `mlx-whisper`, `Pillow` e `ocrmac` (comando completo no README; o `pyobjc` precisa ser < 12) e `ffmpeg`, `node` e `uv` do Homebrew (o `node` roda o HyperFrames, que gera os overlays animados de `overlays/`; o `uv` roda o ACE-Step em `~/Projects/Playground/ACE-Step-1.5`, que gera a música da abertura). Rode sempre `python3 scripts/XX.py <pasta da corrida>`. Sem venv.
 - Cada corrida fica em `~/Documents/Streaming/<AAAAMMDD>/`. Durante a edição: `corrida.json`, `rawvideo.mp4` e `edicao/{transcricao,cortes,saida,logs}`. No fim (direto com `revisar=false`, o padrão; depois do OK com `revisar=true`): só `video_completo.mp4` e `youtube.md`.
 
 ## Regras

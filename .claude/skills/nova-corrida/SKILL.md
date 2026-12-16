@@ -1,12 +1,12 @@
 ---
 name: nova-corrida
 description: Edita uma live de corrida do Le Mans Ultimate (YouTube) em vídeo de melhores momentos com abertura de 30 s, vinheta e youtube.md. Use quando o usuário colar a URL de uma live nova ou digitar /nova-corrida.
-argument-hint: URL inicio=h:mm:ss pista=<nome> carro=<nome> [classe=GT3] [revisar=false]
+argument-hint: URL inicio=h:mm:ss pista=<nome> carro=<nome> [classe=GT3] [numero=6] [revisar=false]
 ---
 
 # /nova-corrida: roteiro completo
 
-Entrada: `$ARGUMENTS`. São obrigatórios **URL**, **inicio** (momento da largada no vídeo do YouTube), **pista** e **carro**; **classe** é opcional (GT3, Hypercar, LMP2…). **revisar** é opcional, `true` ou `false`, e o padrão é `false`:
+Entrada: `$ARGUMENTS`. São obrigatórios **URL**, **inicio** (momento da largada no vídeo do YouTube), **pista** e **carro**; **classe** é opcional (GT3, Hypercar, LMP2…). **numero** é opcional: o número do carro na tabela Race (padrão `OCR_CARRO` = 6); passe para o 00 com `--numero`. **revisar** é opcional, `true` ou `false`, e o padrão é `false`:
 - `revisar=false` (ou sem a flag): faz tudo de ponta a ponta sem parar. No passo 8 confere e segue direto para o passo 9 (juntar, entregar e limpar). Chamar a skill sem `revisar=true` já é a autorização para apagar o resto da pasta no fim.
 - `revisar=true`: para no passo 8 e espera o OK, como antes.
 
@@ -31,6 +31,12 @@ $PY scripts/01_transcrever.py <pasta> >| <pasta>/edicao/logs/01_transcrever.log 
 ```
 Gera `edicao/transcricao/transcricao.txt`, com tempos absolutos no `rawvideo.mp4`. O Whisper inventa frases em trechos só com música (por exemplo "A CIDADE NO BRASIL" ou "E aí"): ignore essas frases.
 
+Em paralelo, a posição lida na tela (OCR das tabelas Race e Relative, ~10 a 15 min por hora de live, em background; usa o `/usr/bin/python3` com `ocrmac`):
+```
+$PY scripts/02_posicao.py <pasta> >| <pasta>/edicao/logs/02_posicao.log 2>&1
+```
+Gera `edicao/posicao/mudancas.txt` (cada ganho ou perda de posição na classe, com o tempo em que **aparece na tela**, em janelas de 10 s) e `edicao/posicao/posicao.tsv`. Só ~30% dos frames têm leitura,; uma mudança só vale quando o valor novo aparece em 2 de 3 leituras seguidas. Na dúvida, veja `edicao/posicao/leituras.tsv` (bruto, frame a frame). Uma ida e volta rápida (20º → 22º → 21º) costuma ser erro de leitura; uma queda de várias posições perto de um pit é o pit.
+
 ## 4. Escolher os momentos (seu julgamento, ~15 min)
 Leia a transcrição inteira e escreva `<pasta>/edicao/cortes/momentos.tsv`, com cabeçalho igual ao de `exemplo_momentos.tsv` (colunas separadas por TAB, tempos em `mm:ss` ou `h:mm:ss` do vídeo original):
 
@@ -42,9 +48,10 @@ Leia a transcrição inteira e escreva `<pasta>/edicao/cortes/momentos.tsv`, com
 - **pre:** segundos antes da fala, só para sobrescrever o padrão. Na largada, comece antes da verde. No momento que abre a última volta, use um `pre` grande (por exemplo 55) para a última volta ficar contínua até a bandeirada.
 - **pos:** segundos depois da fala, só para sobrescrever o padrão de 5 s.
 - **top / abertura_offset:** marque os 5 melhores lances com top de 1 a 5, para a abertura de 30 s.
-- **Atraso do narrador:** o lance aparece na tela **10 a 20 s ANTES** da fala. Para cada top, extraia frames (contact sheet a cada 2 s, de fala-24 a fala+2) e ajuste `abertura_offset` (padrão -12) para o lance ficar dentro da janela de 6,4 s. Troque um top se o lance quase não aparece na tela.
+- **Use o `mudancas.txt`:** cada ganho de posição é uma ultrapassagem confirmada, no tempo em que acontece na tela. Cruze com a transcrição (o narrador fala dela 10 a 20 s depois) para achar lances que ele não narrou e para não marcar como ultrapassagem o que não mudou a posição.
+- **Atraso do narrador:** o lance aparece na tela **10 a 20 s ANTES** da fala. Quando o lance tem uma mudança de posição no `mudancas.txt`, use esse tempo para o `abertura_offset` (o tempo da janela de 10 s menos a `fala_inicio`, com uns -2 s de folga) em vez de procurar nos frames. Para cada top, extraia frames (contact sheet a cada 2 s, de fala-24 a fala+2) e ajuste `abertura_offset` (padrão -12) para o lance ficar dentro da janela de 6,4 s. Troque um top se o lance quase não aparece na tela.
 - **Pergunta da abertura:** grave em `corrida.json` a chave `"pergunta"`: uma pergunta curta (até ~28 caracteres, sem spoiler do resultado) que aparece no fim da abertura de 30 s, no tom do título recomendado. Exemplo: "ATÉ ONDE DÁ PRA VOLTAR?". Vazia = sem pergunta.
-- Junte fatos para o youtube.md: posição final, número de ultrapassagens, voltas, melhor volta e pit stops. O narrador costuma resumir isso na bandeirada.
+- Junte fatos para o youtube.md: posição final, número de ultrapassagens, voltas, melhor volta e pit stops. O narrador costuma resumir isso na bandeirada. Confira a posição (largada, pior momento e final) pelo `posicao.tsv`: o placar vale mais que a fala do narrador.
 
 ## 5. Calcular os cortes (1 s)
 ```

@@ -102,9 +102,9 @@ Para trocar a vinheta, substitua `assets/introdicao.MP4` e apague `assets/vinhet
 ## Requisitos (já instalados neste Mac)
 
 - `ffmpeg`, `node` e `uv` (Homebrew). O Node roda o HyperFrames (`npx hyperframes`), que transforma os overlays em HTML em vídeo com transparência.
-- `python3` do Mac com `mlx-whisper` e `Pillow`:
+- `python3` do Mac com `mlx-whisper`, `Pillow` e `ocrmac` (OCR da posição). O `pyobjc` 12 não roda no Python 3.9 do Mac, então fixe a versão 11:
   ```bash
-  /usr/bin/python3 -m pip install --user mlx-whisper pillow
+  /usr/bin/python3 -m pip install --user mlx-whisper pillow "pyobjc-core<12" "pyobjc-framework-Vision<12" "pyobjc-framework-Cocoa<12" "pyobjc-framework-Quartz<12" "pyobjc-framework-CoreML<12" ocrmac
   ```
 - ACE-Step 1.5 (música da abertura) em `~/Projects/Playground/ACE-Step-1.5` e modelos (~11 GB) em `~/.cache/ace-step`:
   ```bash
