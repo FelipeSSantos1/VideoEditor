@@ -15,7 +15,7 @@ from pathlib import Path
 import requests
 
 from config import (EDITOR, STREAMING, YTDLP, SEO_IDIOMAS, SEO_SEMENTES_FIXAS, SEO_CACHE_H,
-                    SEO_TERMOS_OUTLIERS, SEO_TRENDS_MAX, SEO_VIDIQ_MAX_CREDITOS, SEO_NICHO, SEO_DURACAO_MIN,
+                    SEO_TERMOS_OUTLIERS, SEO_TRENDS_MAX, SEO_NICHO, SEO_DURACAO_MIN,
                     proximo_livre)
 
 CACHE = EDITOR / ".cache" / "seo"
@@ -471,7 +471,6 @@ def main():
     print(f"RODAPE: {rodape}")
     print(f"JSON: {rel.with_suffix('.json')}")
     print(f"TOP 3 (vidIQ): {' · '.join(t for t, _ in termos[:3])}")
-    print(f"VIDIQ MAX CREDITOS: {SEO_VIDIQ_MAX_CREDITOS}")
     print(f"UNIDADES API: {UNIDADES['gastas']} gastas, {UNIDADES['cache']} do cache")
     for x in AVISOS:
         print(f"AVISO: {x}")

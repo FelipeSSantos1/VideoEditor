@@ -79,7 +79,6 @@ SEO_SEMENTES_FIXAS = ["le mans ultimate", "lmu", "le mans ultimate vr", "sim rac
 SEO_CACHE_H = 24             # horas de cache das respostas (autocomplete, API e Trends)
 SEO_TERMOS_OUTLIERS = 4      # 3 a 5 termos na busca de outliers (cada search.list custa 100 unidades)
 SEO_TRENDS_MAX = 8           # termos consultados no Google Trends (ele bloqueia rápido)
-SEO_VIDIQ_MAX_CREDITOS = 30  # teto de créditos do vidIQ por execução (keyword_research = 5 por termo)
 SEO_NICHO = ["le mans ultimate", "lmu", "sim racing", "simracing", "iracing", "vr", "simulador"]  # a busca de outliers só usa termos com um destes
 SEO_DURACAO_MIN = 240        # s; vídeos mais curtos (Shorts) ficam fora dos outliers
 
