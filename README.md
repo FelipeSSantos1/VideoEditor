@@ -146,5 +146,6 @@ _editor/
     ├── 05_capitulos.py               capítulos do YouTube
     ├── 06_abertura.py                abertura de 30 s com título
     ├── 07_juntar.py                  vinheta + abertura + corrida + vinheta
+    ├── 08_seo.py                     pesquisa de SEO (autocomplete, YouTube API, Trends, vidIQ)
     └── render.py                     funções de render
 ```

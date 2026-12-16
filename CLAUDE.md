@@ -4,7 +4,7 @@ Projeto que transforma a live de uma corrida (Le Mans Ultimate em VR, narrada em
 Para uma corrida nova, use a skill `/nova-corrida` (roteiro completo em `.claude/skills/nova-corrida/SKILL.md`).
 
 ## Estrutura
-- `scripts/`: pipeline numerado (00 baixar → 01 transcrever + 02 posição (OCR) → 03 cortes → 04 corrida + FCPXML → 05 capítulos → 06 abertura → 07 juntar). `config.py` tem todos os parâmetros.
+- `scripts/`: pipeline numerado (00 baixar → 01 transcrever + 02 posição (OCR) → 03 cortes → 04 corrida + FCPXML → 05 capítulos → 06 abertura → 07 juntar → 08 SEO; o 08 também roda sozinho com `/nova-corrida --seo-only`). `config.py` tem todos os parâmetros.
 - `overlays/`: projetos HyperFrames (HTML → MOV transparente) da abertura e do card final, com a identidade visual do canal.
 - `assets/`: vinheta (`introdicao.MP4`) e a versão convertida para 4K60 (`vinheta_4k60.mp4`, reaproveitada).
 - `bin/yt-dlp_macos`: downloader.

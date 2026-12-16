@@ -10,7 +10,7 @@ VINHETA = EDITOR / "assets" / "introdicao.MP4"       # PASSO 7: fim do vídeo co
 VINHETA_4K60 = EDITOR / "assets" / "vinheta_4k60.mp4"
 YTDLP = EDITOR / "bin" / "yt-dlp_macos"
 
-if Path(sys.argv[0]).name != "00_baixar.py":
+if Path(sys.argv[0]).name not in ("00_baixar.py", "08_seo.py"):
     if len(sys.argv) < 2:
         raise SystemExit(f"uso: python {Path(sys.argv[0]).name} <pasta da corrida>")
     ROOT = Path(sys.argv[1]).expanduser().resolve()
@@ -72,6 +72,16 @@ FINAL_TITULO = "A CORRIDA INTEIRA, SEM CORTES"     # vazio = sem texto
 # Precisa de Node.js 22.19+ (brew install node).
 OVERLAYS = EDITOR / "overlays"
 HYPERFRAMES = ["npx", "--yes", "hyperframes@0.10.46"]
+
+# PASSO 10: pesquisa de SEO (scripts/08_seo.py). Idioma -> (hl, gl) do autocomplete, da API e do Trends.
+SEO_IDIOMAS = {"pt": ("pt", "BR"), "en": ("en", "US")}
+SEO_SEMENTES_FIXAS = ["le mans ultimate", "lmu", "le mans ultimate vr", "sim racing vr"]
+SEO_CACHE_H = 24             # horas de cache das respostas (autocomplete, API e Trends)
+SEO_TERMOS_OUTLIERS = 4      # 3 a 5 termos na busca de outliers (cada search.list custa 100 unidades)
+SEO_TRENDS_MAX = 8           # termos consultados no Google Trends (ele bloqueia rápido)
+SEO_VIDIQ_MAX_CREDITOS = 30  # teto de créditos do vidIQ por execução (keyword_research = 5 por termo)
+SEO_NICHO = ["le mans ultimate", "lmu", "sim racing", "simracing", "iracing", "vr", "simulador"]  # a busca de outliers só usa termos com um destes
+SEO_DURACAO_MIN = 240        # s; vídeos mais curtos (Shorts) ficam fora dos outliers
 
 
 def seg(hms):
