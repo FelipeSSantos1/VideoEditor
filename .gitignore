@@ -16,3 +16,6 @@ __pycache__/
 
 # cache e relatórios do HyperFrames
 .hyperframes/
+
+# estimativas de progresso que o ACE-Step grava na pasta de onde roda
+.cache/

@@ -48,6 +48,15 @@ ABERTURA_DUR = 30
 ABERTURA_TOP = 5
 ABERTURA_TITULO = "O QUE VEM POR AÍ"     # faixa fixa no canto da abertura
 
+# Trilha de fundo da abertura, gerada a cada corrida pelo ACE-Step (seed = data da corrida,
+# então a mesma corrida gera a mesma música). Vazio = sem música.
+# Instalação: ACE_STEP clonado + `uv sync`; modelos em ~/.cache/ace-step (acestep-download).
+MUSICA_ESTILO = ("high-energy racing trailer, aggressive electric guitar riffs, hard rock drums, "
+                 "fast tempo, adrenaline, epic build-up, instrumental")
+MUSICA_BPM = 140
+MUSICA_LUFS = -19      # volume da música antes da mixagem (o jogo + narração ficam em ~-16)
+ACE_STEP = Path.home() / "Projects" / "Playground" / "ACE-Step-1.5"
+
 # PASSO 4 e 7: texto nos últimos FINAL_DUR s do vídeo completo (fim da corrida + vinheta),
 # junto com o card do YouTube que leva para a live completa. As setas são animadas no overlay.
 FINAL_DUR = 10

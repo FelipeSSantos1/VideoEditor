@@ -58,7 +58,7 @@ Leia `cortes/resumo.txt`: precisa dar entre 20 e 25 min. Veja também quais mome
 $PY scripts/04_render_final.py <pasta> >| <pasta>/edicao/logs/04_render_final.log 2>&1
 $PY scripts/06_abertura.py <pasta> >| <pasta>/edicao/logs/06_abertura.log 2>&1
 ```
-Gera `saida/corrida_final.mp4`, `saida/timeline_final.fcpxml` (para o DaVinci Resolve) e `saida/abertura_30s.mp4`. Os dois renderizam antes um overlay animado com o HyperFrames (`overlays/`, ~15 s a 1 min cada; precisa de `node`). Os scripts nunca sobrescrevem: se o arquivo já existir, criam `_v2`, `_v3` e assim por diante.
+Gera `saida/corrida_final.mp4`, `saida/timeline_final.fcpxml` (para o DaVinci Resolve) e `saida/abertura_30s.mp4`. Os dois renderizam antes um overlay animado com o HyperFrames (`overlays/`, ~2,5 min cada; precisa de `node`). O 06 também gera a trilha de rock da abertura com o ACE-Step (~3 min); não rode outro modelo pesado em paralelo, porque o Mac tem 16 GB. Os scripts nunca sobrescrevem: se o arquivo já existir, criam `_v2`, `_v3` e assim por diante.
 
 ## 7. youtube.md (~5 min, enquanto o render roda)
 Escreva `<pasta>/edicao/saida/youtube.md` seguindo `exemplo_youtube.md`:

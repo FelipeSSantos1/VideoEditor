@@ -93,6 +93,7 @@ Tudo fica em `scripts/config.py`:
 | Duração alvo do vídeo | `ALVO_MIN`, `ALVO_MAX` |
 | Texto da faixa da abertura | `ABERTURA_TITULO` |
 | Texto do card final | `FINAL_TITULO` |
+| Estilo e volume da música da abertura (vazio = sem música) | `MUSICA_ESTILO`, `MUSICA_BPM`, `MUSICA_LUFS` |
 | Visual dos overlays (cores, fonte, animação) | `overlays/abertura/index.html`, `overlays/final/index.html` |
 | Qualidade do vídeo | `VCODEC` |
 
@@ -100,10 +101,17 @@ Para trocar a vinheta, substitua `assets/introdicao.MP4` e apague `assets/vinhet
 
 ## Requisitos (já instalados neste Mac)
 
-- `ffmpeg` e `node` (Homebrew). O Node roda o HyperFrames (`npx hyperframes`), que transforma os overlays em HTML em vídeo com transparência.
+- `ffmpeg`, `node` e `uv` (Homebrew). O Node roda o HyperFrames (`npx hyperframes`), que transforma os overlays em HTML em vídeo com transparência.
 - `python3` do Mac com `mlx-whisper` e `Pillow`:
   ```bash
   /usr/bin/python3 -m pip install --user mlx-whisper pillow
+  ```
+- ACE-Step 1.5 (música da abertura) em `~/Projects/Playground/ACE-Step-1.5` e modelos (~11 GB) em `~/.cache/ace-step`:
+  ```bash
+  git clone https://github.com/ace-step/ACE-Step-1.5.git ~/Projects/Playground/ACE-Step-1.5
+  cd ~/Projects/Playground/ACE-Step-1.5 && uv sync && ln -s ~/.cache/ace-step checkpoints
+  uv run acestep-download --dir ~/.cache/ace-step
+  uv run acestep-download --dir ~/.cache/ace-step --model acestep-5Hz-lm-0.6B --skip-main
   ```
 - `bin/yt-dlp_macos`. Se o download começar a falhar, atualize com `bin/yt-dlp_macos -U`.
 - `deno` (Homebrew). O yt-dlp usa o deno para resolver o desafio JavaScript do YouTube. Sem ele, o YouTube só devolve imagens e nenhum formato de vídeo (`Only images are available`):

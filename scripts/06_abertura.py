@@ -2,6 +2,7 @@
 Prioridade: coluna "top" em momentos.tsv (1 = melhor); senão, maior nota.
 Janela de cada lance: começa em fala_inicio + abertura_offset (padrão -12 s: nesta live
 o lance aparece 10-20 s antes da fala do narrador)."""
+import subprocess
 from config import *
 from render import juntar, render_overlay
 
@@ -26,4 +27,11 @@ overlay = render_overlay("abertura", {
     "classe": INFO.get("classe", "").upper(), "pergunta": INFO.get("pergunta", "").upper(),
     "cortes": json.dumps([round(k * (d - XFADE), 3) for k in range(1, n)]),   # onde começa cada crossfade
 }, proximo_livre(CORTES / "abertura_overlay.mov"))
-juntar(trechos, proximo_livre(SAIDA / "abertura_30s.mp4"), fade_fim=0.5, sobrepor=overlay)
+musica = None
+if MUSICA_ESTILO:                       # trilha nova a cada corrida, ~3 min (ACE-Step)
+    print("  música (ACE-Step)", flush=True)
+    musica = proximo_livre(CORTES / "abertura_musica.wav")
+    subprocess.run(["uv", "run", "--project", str(ACE_STEP), "python", "-I", str(EDITOR / "scripts" / "musica_ace.py"),
+                    str(ACE_STEP), str(musica), MUSICA_ESTILO, str(MUSICA_BPM), str(ABERTURA_DUR + 2),
+                    str(int(INFO["data"]))], check=True)
+juntar(trechos, proximo_livre(SAIDA / "abertura_30s.mp4"), fade_fim=0.5, sobrepor=overlay, musica=musica)
