@@ -43,6 +43,7 @@ Leia a transcrição inteira e escreva `<pasta>/edicao/cortes/momentos.tsv`, com
 - **pos:** segundos depois da fala, só para sobrescrever o padrão de 5 s.
 - **top / abertura_offset:** marque os 5 melhores lances com top de 1 a 5, para a abertura de 30 s.
 - **Atraso do narrador:** o lance aparece na tela **10 a 20 s ANTES** da fala. Para cada top, extraia frames (contact sheet a cada 2 s, de fala-24 a fala+2) e ajuste `abertura_offset` (padrão -12) para o lance ficar dentro da janela de 6,4 s. Troque um top se o lance quase não aparece na tela.
+- **Pergunta da abertura:** grave em `corrida.json` a chave `"pergunta"`: uma pergunta curta (até ~28 caracteres, sem spoiler do resultado) que aparece no fim da abertura de 30 s, no tom do título recomendado. Exemplo: "ATÉ ONDE DÁ PRA VOLTAR?". Vazia = sem pergunta.
 - Junte fatos para o youtube.md: posição final, número de ultrapassagens, voltas, melhor volta e pit stops. O narrador costuma resumir isso na bandeirada.
 
 ## 5. Calcular os cortes (1 s)
@@ -57,7 +58,7 @@ Leia `cortes/resumo.txt`: precisa dar entre 20 e 25 min. Veja também quais mome
 $PY scripts/04_render_final.py <pasta> >| <pasta>/edicao/logs/04_render_final.log 2>&1
 $PY scripts/06_abertura.py <pasta> >| <pasta>/edicao/logs/06_abertura.log 2>&1
 ```
-Gera `saida/corrida_final.mp4`, `saida/timeline_final.fcpxml` (para o DaVinci Resolve) e `saida/abertura_30s.mp4`. Os scripts nunca sobrescrevem: se o arquivo já existir, criam `_v2`, `_v3` e assim por diante.
+Gera `saida/corrida_final.mp4`, `saida/timeline_final.fcpxml` (para o DaVinci Resolve) e `saida/abertura_30s.mp4`. Os dois renderizam antes um overlay animado com o HyperFrames (`overlays/`, ~15 s a 1 min cada; precisa de `node`). Os scripts nunca sobrescrevem: se o arquivo já existir, criam `_v2`, `_v3` e assim por diante.
 
 ## 7. youtube.md (~5 min, enquanto o render roda)
 Escreva `<pasta>/edicao/saida/youtube.md` seguindo `exemplo_youtube.md`:
@@ -72,7 +73,7 @@ Escreva `<pasta>/edicao/saida/youtube.md` seguindo `exemplo_youtube.md`:
   - Use só fatos confirmados na transcrição ou nos frames. Se nenhum teste fizer sentido, escreva "Sem testes para este vídeo" e o motivo.
 
 ## 8. Conferir (e PARAR para revisão só com `revisar=true`)
-- Veja a duração com `ffprobe` e confira frames (início, meio e fim da corrida; título da abertura; texto final `FINAL_TITULO` nos últimos ~6 s da corrida).
+- Veja a duração com `ffprobe` e confira frames (início, meio e fim da corrida; overlay da abertura: pista e carro aos ~1,5 s, contador de lances, pergunta aos ~27 s; card final animado `FINAL_TITULO` nos últimos ~6 s da corrida).
 - Com `revisar=false`: se a conferência passou, siga direto para o passo 9 sem perguntar. As informações abaixo (lances da abertura, momentos de fora, tempos) vão no relatório final.
 - Com `revisar=true`, mande ao usuário: os links da abertura e da corrida (arquivos separados), a duração, os 5 lances da abertura, os momentos que ficaram de fora e a tabela de tempos.
 - Diga exatamente o que acontece no OK: "Ao responder OK eu junto abertura + corrida + vinheta e deixo em `<pasta>` **só** `video_completo.mp4` e `youtube.md`. **Todo o resto é apagado (N GB, incluindo o vídeo bruto, a transcrição, os cortes e o cache).**" Meça N com `du -sh`.

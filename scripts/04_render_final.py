@@ -2,7 +2,7 @@
 import json, subprocess
 from fractions import Fraction
 from config import *
-from render import juntar, gerar_titulo
+from render import juntar, render_overlay
 
 trechos = json.loads((CORTES / "cortes.json").read_text())
 SAIDA.mkdir(parents=True, exist_ok=True)
@@ -55,9 +55,10 @@ fcpxml.write_text(xml)
 print(f"FCPXML salvo: {fcpxml.name}")
 
 # texto final: começa FINAL_DUR s antes do fim do vídeo completo, então na corrida fica só
-# a parte que não cabe na vinheta (o 07 põe o mesmo texto na vinheta)
+# o começo do overlay (o 07 põe o resto dele por cima da vinheta)
 vinheta_dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                                              "-of", "csv=p=0", str(VINHETA)]))
-titulo = gerar_titulo(FINAL_TITULO, CORTES / "final_titulo.png") if FINAL_TITULO else None
+titulo = render_overlay("final", {"titulo": FINAL_TITULO},
+                        proximo_livre(CORTES / "final_overlay.mov")) if FINAL_TITULO else None
 juntar([(t["inicio"], t["fim"]) for t in trechos], video,
        sobrepor=titulo, sobrepor_ultimos=max(FINAL_DUR - vinheta_dur, 0.001))

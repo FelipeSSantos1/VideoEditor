@@ -46,15 +46,18 @@ ACODEC = ["-c:a", "aac", "-b:a", "320k", "-ar", "48000"]
 # PASSO 6
 ABERTURA_DUR = 30
 ABERTURA_TOP = 5
-ABERTURA_TITULO = "O QUE VEM POR AÍ"     # vazio = sem título
-ABERTURA_FONTE = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
-ABERTURA_COR_FUNDO = "#FB1F42"
-ABERTURA_COR_TEXTO = "#FFFFFF"
+ABERTURA_TITULO = "O QUE VEM POR AÍ"     # faixa fixa no canto da abertura
 
 # PASSO 4 e 7: texto nos últimos FINAL_DUR s do vídeo completo (fim da corrida + vinheta),
-# junto com o card do YouTube que leva para a live completa. Mesmo estilo do título da abertura.
+# junto com o card do YouTube que leva para a live completa. As setas são animadas no overlay.
 FINAL_DUR = 10
-FINAL_TITULO = "A CORRIDA INTEIRA, SEM CORTES →"     # vazio = sem texto
+FINAL_TITULO = "A CORRIDA INTEIRA, SEM CORTES"     # vazio = sem texto
+
+# Overlays animados (HyperFrames: HTML -> MOV com transparência). Visual e duração em
+# overlays/<nome>/index.html (a duração lá tem que bater com ABERTURA_DUR e FINAL_DUR).
+# Precisa de Node.js 22.19+ (brew install node).
+OVERLAYS = EDITOR / "overlays"
+HYPERFRAMES = ["npx", "--yes", "hyperframes@0.10.46"]
 
 
 def seg(hms):

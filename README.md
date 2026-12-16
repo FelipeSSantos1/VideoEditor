@@ -91,16 +91,16 @@ Tudo fica em `scripts/config.py`:
 | O quê | Variável |
 |---|---|
 | Duração alvo do vídeo | `ALVO_MIN`, `ALVO_MAX` |
-| Texto do título da abertura | `ABERTURA_TITULO` |
-| Cores do título | `ABERTURA_COR_FUNDO`, `ABERTURA_COR_TEXTO` |
-| Fonte | `ABERTURA_FONTE` |
+| Texto da faixa da abertura | `ABERTURA_TITULO` |
+| Texto do card final | `FINAL_TITULO` |
+| Visual dos overlays (cores, fonte, animação) | `overlays/abertura/index.html`, `overlays/final/index.html` |
 | Qualidade do vídeo | `VCODEC` |
 
 Para trocar a vinheta, substitua `assets/introdicao.MP4` e apague `assets/vinheta_4k60.mp4`, que é recriada sozinha.
 
 ## Requisitos (já instalados neste Mac)
 
-- `ffmpeg` (Homebrew)
+- `ffmpeg` e `node` (Homebrew). O Node roda o HyperFrames (`npx hyperframes`), que transforma os overlays em HTML em vídeo com transparência.
 - `python3` do Mac com `mlx-whisper` e `Pillow`:
   ```bash
   /usr/bin/python3 -m pip install --user mlx-whisper pillow

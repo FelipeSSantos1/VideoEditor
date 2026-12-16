@@ -13,3 +13,6 @@ __pycache__/
 
 # configurações locais do Claude Code
 .claude/settings.local.json
+
+# cache e relatórios do HyperFrames
+.hyperframes/

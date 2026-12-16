@@ -3,7 +3,7 @@ Prioridade: coluna "top" em momentos.tsv (1 = melhor); senão, maior nota.
 Janela de cada lance: começa em fala_inicio + abertura_offset (padrão -12 s: nesta live
 o lance aparece 10-20 s antes da fala do narrador)."""
 from config import *
-from render import juntar, gerar_titulo
+from render import juntar, render_overlay
 
 momentos = carregar_momentos()
 top = sorted(momentos, key=lambda m: (m.get("top", 99), -m["nota"]))[:ABERTURA_TOP]
@@ -18,5 +18,12 @@ for m in top:
 SAIDA.mkdir(parents=True, exist_ok=True)
 
 
-titulo = gerar_titulo(ABERTURA_TITULO, CORTES / "abertura_titulo.png") if ABERTURA_TITULO else None
-juntar(trechos, proximo_livre(SAIDA / "abertura_30s.mp4"), fade_fim=0.5, sobrepor=titulo)
+# overlay animado: título com pista e carro, faixa, contador de lances e a pergunta do fim
+# ("pergunta" no corrida.json, escrita no passo 4; vazia = sem pergunta)
+print("  overlay (HyperFrames)", flush=True)
+overlay = render_overlay("abertura", {
+    "titulo": ABERTURA_TITULO, "pista": INFO["pista"].upper(), "carro": INFO["carro"].upper(),
+    "classe": INFO.get("classe", "").upper(), "pergunta": INFO.get("pergunta", "").upper(),
+    "cortes": json.dumps([round(k * (d - XFADE), 3) for k in range(1, n)]),   # onde começa cada crossfade
+}, proximo_livre(CORTES / "abertura_overlay.mov"))
+juntar(trechos, proximo_livre(SAIDA / "abertura_30s.mp4"), fade_fim=0.5, sobrepor=overlay)

@@ -1,0 +1,152 @@
+<!doctype html>
+<!-- Overlay transparente da abertura (06_abertura.py). Renderizado em MOV com alpha e
+     sobreposto ao vídeo. As variáveis vêm do corrida.json e do config.py.
+     A duração (30 s) tem que bater com ABERTURA_DUR. -->
+<html lang="pt-BR" data-composition-variables='[
+  {"id":"titulo","type":"string","label":"Faixa","default":"O QUE VEM POR AÍ"},
+  {"id":"pista","type":"string","label":"Pista","default":"WATKINS GLEN"},
+  {"id":"carro","type":"string","label":"Carro","default":"CORVETTE GT3"},
+  {"id":"classe","type":"string","label":"Classe","default":""},
+  {"id":"pergunta","type":"string","label":"Pergunta final","default":"ATÉ ONDE DÁ PRA VOLTAR?"},
+  {"id":"cortes","type":"string","label":"Cortes (JSON, s)","default":"[5.9, 11.8, 17.7, 23.6]"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* Identidade LMUinVR: vermelho e azul em diagonal, branco itálico pesado */
+      :root { --red: #e8102b; --red-dark: #a3061a; --blue: #1d5fe0; --ink: #ffffff; --panel: rgba(8, 10, 18, 0.80); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; color: var(--ink); font-family: "Inter"; }
+      .ita { font-family: "Archivo Black"; font-style: italic; }
+
+      /* Faixa fixa "O QUE VEM POR AÍ" */
+      #faixa { position: absolute; left: -30px; top: 40px; height: 100px; display: flex; }
+      #faixa .bloco { background: linear-gradient(90deg, var(--red-dark), var(--red)); transform: skewX(-14deg);
+                      padding: 0 46px 0 70px; display: flex; align-items: center; }
+      #faixa .bloco span { display: block; transform: skewX(14deg); font-size: 50px; letter-spacing: 0.01em; }
+      #faixa .risco { width: 18px; margin-left: 10px; background: var(--blue); transform: skewX(-14deg); }
+
+      /* Contador de lances */
+      #lances { position: absolute; left: -30px; top: 152px; height: 70px; display: flex; }
+      #lances .bloco { background: var(--panel); transform: skewX(-14deg); padding: 0 34px 0 70px;
+                       display: flex; align-items: center; gap: 12px; position: relative; overflow: hidden; }
+      #lances .in { transform: skewX(14deg); display: flex; align-items: center; gap: 12px; }
+      #lances .rot { font-weight: 700; font-size: 28px; letter-spacing: 0.2em; opacity: 0.85; }
+      #lances .num { position: relative; width: 32px; height: 50px; overflow: hidden; }
+      #lances .num span { position: absolute; left: 0; top: 0; font-size: 40px; line-height: 50px; color: var(--ink); }
+      #lances .tot { font-size: 26px; opacity: 0.55; }
+      #lances .barra { position: absolute; left: 0; bottom: 0; height: 6px; width: 100%;
+                       background: linear-gradient(90deg, var(--red), var(--blue)); transform-origin: left center; }
+
+      /* Título de abertura: pista e carro */
+      #intro { position: absolute; inset: 0; }
+      #intro .slash { position: absolute; top: 250px; height: 480px; width: 700px; transform: skewX(-28deg); opacity: 0.9; }
+      #intro .s1 { left: 360px; background: linear-gradient(90deg, rgba(232,16,43,0), rgba(232,16,43,0.85)); }
+      #intro .s2 { left: 860px; background: linear-gradient(90deg, rgba(29,95,224,0.85), rgba(29,95,224,0)); }
+      #intro .txt { position: absolute; left: 0; right: 0; top: 330px; display: flex; flex-direction: column; align-items: center; }
+      #intro .kicker { font-weight: 900; font-size: 30px; letter-spacing: 0.3em; background: var(--blue); padding: 10px 26px; }
+      #intro .pista-wrap { overflow: hidden; margin-top: 10px; padding: 0 40px; }
+      #intro .pista { font-size: 150px; line-height: 1.08; letter-spacing: -0.01em; text-shadow: 0 8px 34px rgba(0,0,0,0.75); white-space: nowrap; }
+      #intro .linha { width: 980px; height: 10px; background: linear-gradient(90deg, var(--red), var(--blue)); transform-origin: left center; }
+      #intro .carro { margin-top: 18px; font-weight: 700; font-size: 42px; letter-spacing: 0.12em; background: var(--panel); padding: 12px 30px; }
+
+      /* Pergunta final */
+      #outro { position: absolute; left: 0; right: 0; top: 790px; display: flex; justify-content: center; }
+      #outro .q { background: linear-gradient(90deg, var(--red-dark), var(--red)); transform: skewX(-14deg); padding: 14px 44px;
+                  box-shadow: 18px 0 0 var(--blue); }
+      #outro .q span { display: block; transform: skewX(14deg); font-size: 62px; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="30" data-fps="30"
+         data-width="1920" data-height="1080">
+
+      <div id="intro" class="clip" data-start="0" data-duration="3.6" data-track-index="0" data-layout-allow-overlap>
+        <div class="slash s1"></div><div class="slash s2"></div>
+        <div class="txt">
+          <div class="kicker">LE MANS ULTIMATE · VR</div>
+          <div class="pista-wrap" data-layout-allow-overflow><div class="pista ita" data-var-text="pista">WATKINS GLEN</div></div>
+          <div class="linha"></div>
+          <div class="carro" id="carro">CORVETTE GT3</div>
+        </div>
+      </div>
+
+      <div id="faixa" class="clip" data-start="0" data-duration="29.6" data-track-index="1">
+        <div class="bloco"><span class="ita" data-var-text="titulo">O QUE VEM POR AÍ</span></div>
+        <div class="risco"></div>
+      </div>
+
+      <div id="lances" class="clip" data-start="0.4" data-duration="29.2" data-track-index="2">
+        <div class="bloco">
+          <div class="in">
+            <div class="rot">LANCE</div>
+            <div class="num ita" id="num" data-layout-allow-overlap data-layout-allow-overflow></div>
+            <div class="tot ita" id="tot">/5</div>
+          </div>
+          <div class="barra"></div>
+        </div>
+      </div>
+
+      <div id="outro" class="clip" data-start="25.8" data-duration="3.75" data-track-index="3">
+        <div class="q"><span class="ita" data-var-text="pergunta">ATÉ ONDE DÁ PRA VOLTAR?</span></div>
+      </div>
+    </div>
+    <script>
+      const v = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+      const cortes = JSON.parse(v.cortes || "[5.9, 11.8, 17.7, 23.6]");
+      const n = cortes.length + 1;
+      document.getElementById("carro").textContent = [v.carro || "CORVETTE GT3", v.classe].filter(Boolean).join(" · ");
+      document.getElementById("tot").textContent = "/" + n;
+      const num = document.getElementById("num");
+      for (let i = 1; i <= n; i++) {
+        const s = document.createElement("span");
+        s.id = "n" + i; s.textContent = i; num.appendChild(s);
+      }
+      const temPergunta = (v.pergunta ?? "ATÉ ONDE DÁ PRA VOLTAR?").trim() !== "";
+
+      const tl = gsap.timeline({ paused: true });
+
+      // Faixa: entra e fica
+      tl.from("#faixa .bloco", { xPercent: -110, duration: 0.45, ease: "power4.out" }, 0.05);
+      tl.from("#faixa .risco", { xPercent: -600, opacity: 0, duration: 0.5, ease: "power4.out" }, 0.15);
+      tl.to(["#faixa .bloco", "#faixa .risco"], { xPercent: -130, duration: 0.35, ease: "power3.in" }, 29.15);
+
+      // Título: diagonais varrem, nome da pista sobe
+      tl.from("#intro .s1", { xPercent: -160, opacity: 0, duration: 0.6, ease: "power3.out" }, 0.0);
+      tl.from("#intro .s2", { xPercent: 160, opacity: 0, duration: 0.6, ease: "power3.out" }, 0.05);
+      tl.from("#intro .kicker", { y: -40, opacity: 0, duration: 0.35, ease: "power3.out" }, 0.15);
+      tl.from("#intro .pista", { yPercent: 105, duration: 0.55, ease: "power4.out" }, 0.25);
+      tl.from("#intro .linha", { scaleX: 0, duration: 0.5, ease: "power3.inOut" }, 0.5);
+      tl.from("#intro .carro", { y: 30, opacity: 0, duration: 0.4, ease: "power3.out" }, 0.75);
+      tl.to("#intro .pista", { yPercent: -105, duration: 0.4, ease: "power3.in" }, 3.0);
+      tl.to("#intro .s1", { xPercent: 160, opacity: 0, duration: 0.45, ease: "power3.in" }, 2.95);
+      tl.to("#intro .s2", { xPercent: -160, opacity: 0, duration: 0.45, ease: "power3.in" }, 2.95);
+      tl.to(["#intro .kicker", "#intro .linha", "#intro .carro"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 3.05);
+
+      // Contador: troca o número em cada corte
+      tl.from("#lances .bloco", { xPercent: -110, duration: 0.45, ease: "power4.out" }, 0.4);
+      for (let i = 2; i <= n; i++) tl.set("#n" + i, { yPercent: 110 }, 0);
+      cortes.forEach((t, i) => {
+        tl.to("#n" + (i + 1), { yPercent: -110, duration: 0.3, ease: "power3.in" }, t - 0.15);
+        tl.to("#n" + (i + 2), { yPercent: 0, duration: 0.35, ease: "back.out(2)" }, t + 0.1);
+      });
+      tl.fromTo("#lances .barra", { scaleX: 0 }, { scaleX: 1, duration: 29.2, ease: "none" }, 0.4);
+      tl.to("#lances .bloco", { xPercent: -130, duration: 0.35, ease: "power3.in" }, 29.1);
+
+      // Pergunta final
+      if (temPergunta) {
+        tl.from("#outro .q", { scale: 1.6, opacity: 0, duration: 0.4, ease: "power4.out" }, 25.8);
+        tl.to("#outro .q", { scale: 1.04, duration: 3.0, ease: "none" }, 26.2);
+        tl.to("#outro .q", { opacity: 0, duration: 0.3 }, 29.2);
+      } else {
+        tl.set("#outro .q", { opacity: 0 }, 0);
+      }
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

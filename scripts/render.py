@@ -1,7 +1,7 @@
 """Funções de render usadas por 04_render_final.py, 06_abertura.py e 07_juntar.py.
 1) extrai cada trecho do rawvideo.mp4 para um clipe intermediário (cache em cortes/clips/)
 2) junta tudo com xfade (vídeo) + acrossfade (áudio) num único encode final."""
-import subprocess
+import json, subprocess
 from config import *
 
 CLIPS = CORTES / "clips"
@@ -24,24 +24,21 @@ def duracao(arq):
                                           "-show_entries", "stream=duration", "-of", "csv=p=0", str(arq)]))
 
 
-def gerar_titulo(texto, png, W=3840, H=2160):
-    """PNG transparente com o título numa faixa colorida no canto superior esquerdo."""
-    from PIL import Image, ImageDraw, ImageFont
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    fonte = ImageFont.truetype(ABERTURA_FONTE, H // 18)
-    x0, y0, x1, y1 = d.textbbox((0, 0), texto, font=fonte)
-    m, pad = H // 27, H // 54                     # margem da tela e respiro dentro da faixa
-    d.rectangle([0, m, m + pad * 2 + x1 - x0, m + pad * 2 + y1 - y0], fill=ABERTURA_COR_FUNDO)
-    d.text((m + pad - x0, m + pad - y0), texto, font=fonte, fill=ABERTURA_COR_TEXTO)
-    img.save(png)
-    return png
+OVERLAY_FILTRO = "scale=3840:2160:flags=lanczos,fps=60,format=yuva420p"
+
+
+def render_overlay(nome, variaveis, mov):
+    """Renderiza overlays/<nome>/index.html em MOV ProRes 4444 com transparência."""
+    subprocess.run([*HYPERFRAMES, "render", str(OVERLAYS / nome), "--format", "mov", "--quiet",
+                    "--resolution", "landscape-4k", "--fps", "60",
+                    "--variables", json.dumps(variaveis, ensure_ascii=False), "-o", str(mov)], check=True)
+    return mov
 
 
 def juntar(trechos, saida, fade_fim=0.0, sobrepor=None, sobrepor_ultimos=0.0):
     """trechos: lista de (inicio, fim) em segundos do rawvideo.
-    sobrepor: PNG transparente do tamanho do vídeo, aplicado por cima o tempo todo
-    (ou só nos últimos sobrepor_ultimos s, se > 0)."""
+    sobrepor: MOV transparente (render_overlay), aplicado desde o começo
+    (ou a partir dos últimos sobrepor_ultimos s, se > 0; o que sobrar do MOV é cortado)."""
     clips = []
     for n, (ini, fim) in enumerate(trechos, 1):
         print(f"  clipe {n}/{len(trechos)}", flush=True)
@@ -55,8 +52,9 @@ def juntar(trechos, saida, fade_fim=0.0, sobrepor=None, sobrepor_ultimos=0.0):
         f.append(f"{a}[{i}:a]acrossfade=d={XFADE}[a{i}]")
         v, a, acum = f"[v{i}]", f"[a{i}]", acum + durs[i] - XFADE
     if sobrepor:
-        quando = f":enable='gte(t,{acum - sobrepor_ultimos:.3f})'" if sobrepor_ultimos else ""
-        f.append(f"{v}[{len(clips)}:v]overlay=0:0{quando}[vo]")
+        ini = acum - sobrepor_ultimos if sobrepor_ultimos else 0.0
+        f.append(f"[{len(clips)}:v]{OVERLAY_FILTRO},setpts=PTS-STARTPTS+{ini:.3f}/TB[ov]")
+        f.append(f"{v}[ov]overlay=0:0:eof_action=pass[vo]")
         v = "[vo]"
     if fade_fim:
         st = acum - fade_fim

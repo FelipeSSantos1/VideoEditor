@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- Overlay transparente dos últimos FINAL_DUR s do vídeo completo (fim da corrida + vinheta),
+     junto com o card do YouTube que leva para a live completa. O 04 usa o começo dele e o 07
+     usa o resto, por cima da vinheta. A duração (10 s) tem que bater com FINAL_DUR. -->
+<html lang="pt-BR" data-composition-variables='[
+  {"id":"titulo","type":"string","label":"Texto","default":"A CORRIDA INTEIRA, SEM CORTES"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --red: #e8102b; --red-dark: #a3061a; --blue: #1d5fe0; --ink: #ffffff; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; color: var(--ink); }
+      .ita { font-family: "Archivo Black"; font-style: italic; }
+
+      #cta { position: absolute; left: -30px; top: 40px; height: 100px; display: flex; }
+      #cta .bloco { background: linear-gradient(90deg, var(--red-dark), var(--red)); transform: skewX(-14deg);
+                    padding: 0 40px 0 70px; display: flex; align-items: center; gap: 26px; }
+      #cta .in { transform: skewX(14deg); display: flex; align-items: center; gap: 26px; }
+      #cta .txt { font-size: 50px; white-space: nowrap; }
+      #cta .setas { display: flex; gap: 4px; }
+      #cta .setas i { display: block; width: 26px; height: 26px; border-top: 9px solid var(--ink); border-right: 9px solid var(--ink);
+                      transform: rotate(45deg); }
+      #cta .risco { width: 18px; margin-left: 10px; background: var(--blue); transform: skewX(-14deg); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-fps="30"
+         data-width="1920" data-height="1080">
+      <div id="cta" class="clip" data-start="0" data-duration="10" data-track-index="0">
+        <div class="bloco">
+          <div class="in">
+            <div class="txt ita" data-var-text="titulo">A CORRIDA INTEIRA, SEM CORTES</div>
+            <div class="setas"><i id="a1"></i><i id="a2"></i><i id="a3"></i></div>
+          </div>
+        </div>
+        <div class="risco"></div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.from("#cta .bloco", { xPercent: -110, duration: 0.5, ease: "power4.out" }, 0.05);
+      tl.from("#cta .risco", { xPercent: -600, opacity: 0, duration: 0.55, ease: "power4.out" }, 0.15);
+      // setas acendem em sequência, apontando para o card do YouTube (9 ciclos de 1 s)
+      tl.set(["#a1", "#a2", "#a3"], { opacity: 0.25 }, 0);
+      for (let c = 0; c < 9; c++) {
+        const t0 = 0.6 + c;
+        ["#a1", "#a2", "#a3"].forEach((id, i) => {
+          tl.to(id, { opacity: 1, x: 6, duration: 0.15, ease: "power2.out" }, t0 + i * 0.12);
+          tl.to(id, { opacity: 0.25, x: 0, duration: 0.35, ease: "power2.in" }, t0 + i * 0.12 + 0.15);
+        });
+      }
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
