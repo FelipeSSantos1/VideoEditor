@@ -30,6 +30,12 @@ IDIOMA = "pt"
 OCR_PILOTO = r"F\s*Felipe"   # nome do piloto como aparece nas tabelas Race e Relative
 OCR_CARRO = "6"              # número do carro, se o corrida.json não tiver "numero"
 OCR_INTERVALO = 2            # s entre frames lidos
+# disputa (só ataque) = gap para o carro da frente, lido na tabela Race, abaixo de DISPUTA_GAP s
+DISPUTA_GAP = 1.0            # entra na disputa abaixo disto
+DISPUTA_SAI = 1.2            # sai acima disto (folga contra leitura que oscila)
+DISPUTA_BURACO = 15          # s sem leitura colada que ainda contam como a mesma disputa
+DISPUTA_MIN = 15             # s de duração mínima
+DISPUTA_EXTRA_MAX = 90       # PASSO 3: corte que cai no meio de uma disputa cresce no máximo X s em cada ponta
 
 # PASSO 3
 PRE_PADRAO = 20      # s antes da fala

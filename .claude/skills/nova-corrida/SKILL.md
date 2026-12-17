@@ -37,6 +37,8 @@ $PY scripts/02_posicao.py <pasta> >| <pasta>/edicao/logs/02_posicao.log 2>&1
 ```
 Gera `edicao/posicao/mudancas.txt` (cada ganho ou perda de posição na classe, com o tempo em que **aparece na tela**) e `edicao/posicao/posicao.tsv`. Só ~30% dos frames têm leitura; uma mudança só vale quando o valor novo aparece em 2 de 3 leituras seguidas. Na dúvida, veja `edicao/posicao/leituras.tsv` (bruto, frame a frame). Uma ida e volta rápida (20º → 22º → 21º) costuma ser erro de leitura; uma queda de várias posições perto de um pit é o pit.
 
+O 02 também gera `edicao/posicao/disputas.tsv`: cada trecho em que o Felipe ficou colado no carro da frente (gap da tabela Race abaixo de `DISPUTA_GAP` = 1 s por pelo menos `DISPUTA_MIN` = 15 s), com o gap mínimo e a posição (`12º → 11º` quando a disputa terminou em ultrapassagem). Uma disputa que coincide com o pit (queda de várias posições, pit lane) não é briga: apague a linha antes do 03. O gap lido frame a frame fica na coluna `gap` do `leituras.tsv`.
+
 ## 4. Escolher os momentos (seu julgamento, ~15 min)
 Leia a transcrição inteira e escreva `<pasta>/edicao/cortes/momentos.tsv`, com cabeçalho igual ao de `exemplo_momentos.tsv` (colunas separadas por TAB, tempos em `mm:ss` ou `h:mm:ss` do vídeo original):
 
@@ -50,6 +52,7 @@ Leia a transcrição inteira e escreva `<pasta>/edicao/cortes/momentos.tsv`, com
 - **pos:** segundos depois da fala, só para sobrescrever o padrão de 5 s.
 - **top / abertura_offset:** marque os 5 melhores lances com top de 1 a 5, para a abertura de 30 s e para os 5 Shorts. A `descricao` desses 5 vira o título do Short: curta (até ~40 caracteres), com gancho e sem spoiler do resultado (ex.: "Por dentro de um Hyper", "Rodei e fui pro muro").
 - **Use o `mudancas.txt`:** cada ganho de posição é uma ultrapassagem confirmada, no tempo em que acontece na tela. Cruze com a transcrição (o narrador fala dela 10 a 20 s depois) para achar lances que ele não narrou e para não marcar como ultrapassagem o que não mudou a posição.
+- **Use o `disputas.tsv`:** cada linha é uma briga com o carro da frente, mesmo quando o narrador fala pouco dela. Marque como `disputa` as que tiverem fala, principalmente as longas e as que terminaram em ultrapassagem. Não precisa cobrir a disputa inteira com momentos: o 03 estica o corte que começa ou termina no meio de uma disputa até o começo ou o fim dela.
 - **Atraso do narrador:** o lance aparece na tela **10 a 20 s ANTES** da fala. Quando o lance tem uma mudança de posição no `mudancas.txt`, use esse tempo para o `abertura_offset` (o tempo da mudança menos a `fala_inicio`, com uns -2 s de folga) em vez de procurar nos frames. Para cada top, extraia frames (contact sheet a cada 2 s, de fala-24 a fala+2) e ajuste `abertura_offset` (padrão -12) para o lance ficar dentro da janela de 6,4 s. Troque um top se o lance quase não aparece na tela.
 - **Pergunta da abertura:** grave em `corrida.json` a chave `"pergunta"`: uma pergunta curta (até ~28 caracteres, sem spoiler do resultado) que aparece no fim da abertura de 30 s, no tom do título recomendado. Exemplo: "ATÉ ONDE DÁ PRA VOLTAR?". Vazia = sem pergunta.
 - **Resumo da corrida:** grave em `corrida.json` a chave `"resumo"`, que vira a tela de resumo antes do card final: `{"largada": 14, "final": 16, "geral": 34, "ultrapassagens": 5, "rodadas": 1, "batidas": 1, "amarelas": "SIM", "pits": 1, "melhor_volta": "1:46.7"}`. Posições na classe; `geral` é a posição no geral (opcional). `ultrapassagens` conta só as que o Felipe fez na pista (ganhos do `mudancas.txt` confirmados na transcrição; posição ganha porque outro foi para o pit ou abandonou não conta). `rodadas`, `batidas` (batidas e toques do Felipe) e `amarelas` (`SIM`/`NÃO` ou o número) vêm da transcrição. Deixe de fora (ou `null`) o que não der para confirmar: o card some. O gráfico e os selos de posição saem do `posicao.tsv`; se ele tiver um erro de leitura óbvio (uma ida e volta que não aconteceu), apague essas linhas antes do 04, senão vira um selo errado no vídeo.
@@ -60,7 +63,7 @@ Leia a transcrição inteira e escreva `<pasta>/edicao/cortes/momentos.tsv`, com
 $PY scripts/03_calcular_cortes.py <pasta>
 $PY scripts/05_capitulos.py <pasta>
 ```
-Leia `cortes/resumo.txt`: precisa dar entre 20 e 25 min. Veja também quais momentos ficaram de fora.
+Leia `cortes/resumo.txt`: precisa dar entre 20 e 25 min. Veja também quais momentos ficaram de fora. Trechos marcados `+disputa` foram esticados pelo `disputas.tsv` (no máximo `DISPUTA_EXTRA_MAX` = 90 s em cada ponta), para a briga não ser cortada no meio; se um deles ficou longo demais, apague a linha da disputa no `disputas.tsv` e rode o 03 de novo.
 
 ## 6. Render (~35 a 55 min, em background: o 04 em paralelo com o 06 e depois o 09)
 ```

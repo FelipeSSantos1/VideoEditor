@@ -6,7 +6,8 @@ Usa as duas tabelas do HUD:
 As tabelas se mexem com a cabeça no VR; a Race fica inclinada, então a linha é seguida pela
 inclinação entre o nome e o número do carro.
 Saída (tempos absolutos no rawvideo.mp4, como a transcrição): edicao/posicao/posicao.tsv
-(posição confirmada, uma linha a cada mudança), edicao/posicao/mudancas.txt (cada ganho ou perda de posição) e
+(posição confirmada, uma linha a cada mudança), edicao/posicao/mudancas.txt (cada ganho ou perda de posição),
+edicao/posicao/disputas.tsv (trechos colado no carro da frente, pelo gap da Race) e
 edicao/posicao/leituras.tsv (bruto, frame a frame)."""
 import re, subprocess, tempfile
 from collections import Counter
@@ -32,10 +33,23 @@ def linha(res, nome_box):
 
 
 REL = re.compile(r"(\d{1,2})\s*[G68B][T1I]?3")             # Relative: "23 GT3" lido como "23 G13", "24 B3"…
+GAP = re.compile(r"-(\d{1,3}\.\d)(?!\d)")                  # Race: "-1.0" (não pega "-0.114" nem "-0.28" do HUD)
+
+
+def gap_frente(res, nome_box):
+    """Gap para o carro da frente na Race. O gap é relativo ao piloto (linhas de cima negativas, a dele vazia),
+    então o carro logo à frente é o negativo de menor valor; serve com a tabela torta. Só tokens à direita
+    do nome e na altura da tabela (de 1 linha abaixo a ~5 acima), para não pegar o resto do HUD."""
+    x, y, w, h = nome_box
+    cy = y + h / 2
+    gaps = [float(m.group(1)) for t, _, (x2, y2, w2, h2) in res
+            if (m := GAP.match(t.strip())) and 0 < x2 - (x + w) < 0.25 and -h < y2 + h2 / 2 - cy < h * 10]
+    return min(gaps, default=None)
 
 
 def leituras(res, carro):
-    """Posições lidas num frame: [('rel'|'race', pos)], uma por tabela em que o nome aparece."""
+    """Posições lidas num frame: [('rel'|'race', pos)], uma por tabela em que o nome aparece,
+    mais ('gap', s) com o gap para o carro da frente quando a Race aparece."""
     pos = []
     for t, _, box in res:
         if not NOME.search(t):
@@ -52,7 +66,9 @@ def leituras(res, carro):
         if not ancora:
             continue
         dxa, dya, nums = min(ancora)
-        if len(nums) >= 2:                                      # "23 6" num pedaço só
+        if (g := gap_frente(res, box)) is not None:
+            pos.append(("gap", g))
+        if len(nums) >= 2:                                     # "23 6" num pedaço só
             pos.append(("race", int(nums[-2])))
             continue
         incl = dya / max(dxa, 0.005)                            # inclinação da linha (painel torto no VR)
@@ -91,12 +107,12 @@ carro = str(INFO.get("numero", OCR_CARRO))
 por_frame = []
 for i, res in enumerate(brutos):
     p = leituras(res, carro)
-    por_frame.append((tempos[i], [v for _, v in p]))
+    por_frame.append((tempos[i], [v for k, v in p if k != "gap"], next((v for k, v in p if k == "gap"), None)))
 
 # suavização: a posição só muda quando o novo valor aparece em 2 das últimas 3 leituras
 # (no fim da corrida as leituras ficam raras, então não dá para exigir 2 por janela de tempo)
-lidas = [(t, v) for t, vs in por_frame for v in vs]
-tsv, mudancas, atual, ultimas = ["tempo\tposicao"], [], None, []
+lidas = [(t, v) for t, vs, _ in por_frame for v in vs]
+tsv, mudancas, atual, ultimas, serie = ["tempo\tposicao"], [], None, [], []
 for t, v in lidas:
     ultimas = (ultimas + [(t, v)])[-3:]
     cont = Counter(x for _, x in ultimas)
@@ -108,10 +124,37 @@ for t, v in lidas:
                             f"{abs(atual - novo)})")
         atual = novo
         tsv.append(f"{hms(quando)}\t{atual}")                 # mesmo tempo do mudancas.txt
+        serie.append((quando, atual))
+
+# disputas (só ataque): gap para o carro da frente abaixo de DISPUTA_GAP s por DISPUTA_MIN s ou mais.
+# Uma leitura entre DISPUTA_GAP e DISPUTA_SAI não abre nem fecha; mais de DISPUTA_BURACO s sem
+# leitura colada fecha.
+abertas, d = [], None
+for t, _, g in por_frame:
+    if g is None:
+        continue
+    if d and (g > DISPUTA_SAI or t - d[1] > DISPUTA_BURACO):
+        abertas.append(d); d = None
+    if g < DISPUTA_GAP:
+        d = [d[0], t, min(d[2], g)] if d else [t, t, g]
+if d:
+    abertas.append(d)
+disputas = ["inicio\tfim\tgap_min\tposicao"]
+for ini, fim, gmin in abertas:
+    if fim - ini < DISPUTA_MIN:
+        continue
+    ps = [next((p for tt, p in reversed(serie) if tt <= ini), serie[0][1] if serie else "?")]
+    ps += [p for tt, p in serie if ini < tt <= fim + 10]                # ultrapassagem no fim da disputa
+    disputas.append(f"{hms(ini)}\t{hms(fim)}\t{gmin:.1f}\t{' → '.join(f'{p}º' for p in ps)}")
+
 (POSICAO / "posicao.tsv").write_text("\n".join(tsv) + "\n")
-(POSICAO / "leituras.tsv").write_text("tempo\tlidas\n" + "".join(          # bruto, frame a frame
-    f"{hms(t)}\t{','.join(map(str, vs))}\n" for t, vs in por_frame if vs))
+(POSICAO / "leituras.tsv").write_text("tempo\tlidas\tgap\n" + "".join(          # bruto, frame a frame
+    f"{hms(t)}\t{','.join(map(str, vs))}\t{'' if g is None else g}\n" for t, vs, g in por_frame
+    if vs or g is not None))
 (POSICAO / "mudancas.txt").write_text("\n".join(mudancas) + "\n")
-lidos = sum(1 for _, v in por_frame if v)
-print(f"  frames com leitura: {lidos}/{len(por_frame)}; {len(mudancas)} mudanças de posição")
+(POSICAO / "disputas.tsv").write_text("\n".join(disputas) + "\n")
+lidos = sum(1 for _, v, _ in por_frame if v)
+com_gap = sum(1 for *_, g in por_frame if g is not None)
+print(f"  frames com leitura: {lidos}/{len(por_frame)}; com gap: {com_gap}; {len(mudancas)} mudanças de posição; "
+      f"{len(disputas) - 1} disputas")
 print(f"  pronto: {POSICAO / 'mudancas.txt'}")

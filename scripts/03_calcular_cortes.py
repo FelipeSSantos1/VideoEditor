@@ -15,6 +15,10 @@ dur_video = float(subprocess.check_output(
 momentos = carregar_momentos()
 for i, m in enumerate(momentos):
     m["id"] = i
+# disputas lidas na tela pelo 02 (colado no carro da frente); sem o arquivo, os cortes não mudam
+DISPUTAS = EDICAO / "posicao" / "disputas.tsv"
+disputas = [(seg(c[0]), seg(c[1])) for c in (l.split("\t") for l in DISPUTAS.read_text().splitlines()[1:])
+            if c[0]] if DISPUTAS.exists() else []
 
 
 def montar(sel, pos_extra=0.0):
@@ -28,7 +32,24 @@ def montar(sel, pos_extra=0.0):
             trechos[-1]["momentos"].append(m["id"])
         else:
             trechos.append({"inicio": ini, "fim": fim, "momentos": [m["id"]]})
-    return trechos
+    # corte que começa ou termina no meio de uma disputa vai até o começo ou o fim dela,
+    # para a briga não ser cortada no meio (no máximo DISPUTA_EXTRA_MAX s em cada ponta)
+    for t in trechos:
+        for d_ini, d_fim in disputas:
+            if d_ini < t["inicio"] < d_fim:
+                t["inicio"] = max(SKIP_INICIO, d_ini, t["inicio"] - DISPUTA_EXTRA_MAX); t["disputa"] = True
+            if d_ini < t["fim"] < d_fim:
+                t["fim"] = min(dur_video, d_fim, t["fim"] + DISPUTA_EXTRA_MAX); t["disputa"] = True
+    unidos = []                                    # os que passaram a se encostar viram um só
+    for t in sorted(trechos, key=lambda t: t["inicio"]):
+        if unidos and t["inicio"] - unidos[-1]["fim"] < GAP_UNIR:
+            unidos[-1]["fim"] = max(unidos[-1]["fim"], t["fim"])
+            unidos[-1]["momentos"] += t["momentos"]
+            if t.get("disputa"):
+                unidos[-1]["disputa"] = True
+        else:
+            unidos.append(t)
+    return unidos
 
 
 def duracao(trechos):
@@ -64,7 +85,8 @@ def hms(t):
 linhas = [f"Duração final estimada: {duracao(trechos) / 60:.1f} min | {len(trechos)} trechos | "
           f"{len(sel)} momentos usados, {len(removidos)} removidos | pós-fala extra: +{pos_extra:.0f}s", ""]
 for n, t in enumerate(trechos, 1):
-    linhas.append(f"#{n:02d} {hms(t['inicio'])} -> {hms(t['fim'])} ({t['fim'] - t['inicio']:.0f}s)")
+    linhas.append(f"#{n:02d} {hms(t['inicio'])} -> {hms(t['fim'])} ({t['fim'] - t['inicio']:.0f}s)"
+                  + (" +disputa" if t.get("disputa") else ""))
     for i in t["momentos"]:
         m = momentos[i]
         linhas.append(f"     [{m['nota']}] {m['categoria']}: {m['descricao']}")
