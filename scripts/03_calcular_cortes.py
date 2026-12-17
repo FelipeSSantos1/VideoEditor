@@ -9,8 +9,8 @@ from config import *
 PRE_CATEGORIA = {"largada": 20, "ultrapassagem": 20, "disputa": 20, "bandeirada": 20,
                  "batida": 18, "contato": 18, "rodada": 18, "saida": 18, "erro": 18,
                  "pit": 15}
-# desempate na remoção (mesma nota): ultrapassagem fica, depois disputa, depois o resto
-PRIORIDADE = {"ultrapassagem": 2, "disputa": 1}
+# desempate na remoção (mesma nota): a disputa fica (a ultrapassagem feita já é sempre 5; a sofrida entra no resto)
+PRIORIDADE = {"disputa": 1}
 
 dur_video = float(subprocess.check_output(
     ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(VIDEO)]))
