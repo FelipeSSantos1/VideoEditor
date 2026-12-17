@@ -50,7 +50,7 @@ Leia a transcrição inteira e escreva `<pasta>/edicao/cortes/momentos.tsv`, com
 - **nota:** de 1 a 5, nesta ordem de prioridade:
   1. Ultrapassagem feita pelo Felipe: sempre 5.
   2. Disputa do Felipe: 4. É o que mais vale depois da ultrapassagem.
-  3. Os outros lances do Felipe (batida, rodada, erro, box…): no máximo 4. No empate de nota, o 03 remove antes os outros lances, depois as disputas e por último as ultrapassagens.
+  3. Os outros lances do Felipe (ser ultrapassado, batida, rodada, erro, box…): no máximo 4. No empate de nota, o 03 remove antes os outros lances, depois as disputas e por último as ultrapassagens.
   4. Lances de terceiros valem menos que os do Felipe.
 - **box (pit do Felipe):** uma linha só por parada, com `fala_inicio` = entrada no pit lane e `fala_fim` = saída do box (o carro volta a andar). Esses tempos são da **tela**, não da fala. O 03 mostra só a entrada (`BOX_ENTRADA`: 10 s antes a 10 s depois) e a saída (`BOX_SAIDA`: 3 s antes a 25 s depois); o carro parado sendo atendido fica de fora. Para achar os tempos: a transcrição ("vou pro box"), a queda de várias posições no `mudancas.txt` e uma contact sheet a cada 2 s em volta, procurando "Speed Limiter: On", "Pit" no painel, o menu Pitstop aberto e 0 KPH. Não marque momentos com o carro parado no box.
 - **essencial = 1:** a largada, as voltas 1 a 3, a última volta e a bandeirada. Esses momentos nunca são removidos.
