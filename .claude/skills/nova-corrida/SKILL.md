@@ -44,8 +44,15 @@ Leia a transcrição inteira e escreva `<pasta>/edicao/cortes/momentos.tsv`, com
 
 `fala_inicio  fala_fim  categoria  nota  essencial  pre  descricao  top  abertura_offset  pos`
 
-- **categoria:** largada, ultrapassagem, disputa, batida, contato, rodada, saida, erro, pit ou bandeirada.
-- **nota:** de 1 a 5. Lances do piloto do usuário (Felipe) valem mais que lances de terceiros.
+- **categoria:** largada, ultrapassagem, disputa, batida, contato, rodada, saida, erro, pit, box, bandeirada ou outro.
+  - `disputa` é só briga de posição com outro carro (de preferência confirmada no `disputas.tsv`). Amarela, melhor volta, mudança de líder, posição atual e recados do narrador são `outro`.
+  - `pit` é pit de outro piloto. O pit do Felipe é `box`, descrito abaixo.
+- **nota:** de 1 a 5, nesta ordem de prioridade:
+  1. Ultrapassagem feita pelo Felipe: sempre 5.
+  2. Disputa do Felipe: 4. É o que mais vale depois da ultrapassagem.
+  3. Os outros lances do Felipe (batida, rodada, erro, box…): no máximo 4. No empate de nota, o 03 remove antes os outros lances, depois as disputas e por último as ultrapassagens.
+  4. Lances de terceiros valem menos que os do Felipe.
+- **box (pit do Felipe):** uma linha só por parada, com `fala_inicio` = entrada no pit lane e `fala_fim` = saída do box (o carro volta a andar). Esses tempos são da **tela**, não da fala. O 03 mostra só a entrada (`BOX_ENTRADA`: 10 s antes a 10 s depois) e a saída (`BOX_SAIDA`: 3 s antes a 25 s depois); o carro parado sendo atendido fica de fora. Para achar os tempos: a transcrição ("vou pro box"), a queda de várias posições no `mudancas.txt` e uma contact sheet a cada 2 s em volta, procurando "Speed Limiter: On", "Pit" no painel, o menu Pitstop aberto e 0 KPH. Não marque momentos com o carro parado no box.
 - **essencial = 1:** a largada, as voltas 1 a 3, a última volta e a bandeirada. Esses momentos nunca são removidos.
 - **Bandeirada:** use `pos` = 25 ou mais. Os ~18 s finais da corrida ficam embaixo do resumo (12 s) e do card final (~6 s), então a bandeirada precisa acontecer antes disso.
 - **pre:** segundos antes da fala, só para sobrescrever o padrão. Na largada, comece antes da verde. No momento que abre a última volta, use um `pre` grande (por exemplo 55) para a última volta ficar contínua até a bandeirada.

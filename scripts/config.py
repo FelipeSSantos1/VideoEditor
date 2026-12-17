@@ -43,6 +43,10 @@ DISPUTA_FIM = (30, 10)       # PASSO 3: idem para o fim: os últimos X s da disp
 PRE_PADRAO = 20      # s antes da fala
 POS_FALA = 5         # s depois do fim da fala
 GAP_UNIR = 5         # une trechos a menos de X s
+# pit do Felipe (categoria "box"): fala_inicio = entrada no pit lane, fala_fim = saída do box (tempos da tela).
+# Só aparecem a entrada (X s antes a Y s depois) e a saída (X s antes a Y s depois); o carro parado fica de fora.
+BOX_ENTRADA = (10, 10)
+BOX_SAIDA = (3, 25)
 
 # PASSO 4
 ALVO_MIN = 20 * 60

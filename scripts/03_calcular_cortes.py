@@ -9,6 +9,8 @@ from config import *
 PRE_CATEGORIA = {"largada": 20, "ultrapassagem": 20, "disputa": 20, "bandeirada": 20,
                  "batida": 18, "contato": 18, "rodada": 18, "saida": 18, "erro": 18,
                  "pit": 15}
+# desempate na remoção (mesma nota): ultrapassagem fica, depois disputa, depois o resto
+PRIORIDADE = {"ultrapassagem": 2, "disputa": 1}
 
 dur_video = float(subprocess.check_output(
     ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(VIDEO)]))
@@ -22,16 +24,25 @@ disputas = [(seg(c[0]), seg(c[1])) for c in (l.split("\t") for l in DISPUTAS.rea
 
 
 def montar(sel, pos_extra=0.0):
+    pedacos = []                                   # (inicio, fim, id do momento ou None)
+    for m in sel:
+        if m["categoria"] == "box":                # pit do Felipe: só a entrada e a saída, sem ele parado no box
+            pedacos.append((m["fala_inicio"] - m.get("pre", BOX_ENTRADA[0]), m["fala_inicio"] + BOX_ENTRADA[1], m["id"]))
+            pedacos.append((m["fala_fim"] - BOX_SAIDA[0], m["fala_fim"] + m.get("pos", BOX_SAIDA[1]) + pos_extra, None))
+        else:
+            pre = m.get("pre", PRE_CATEGORIA.get(m["categoria"], PRE_PADRAO))
+            pedacos.append((m["fala_inicio"] - pre, m["fala_fim"] + m.get("pos", POS_FALA) + pos_extra, m["id"]))
     trechos = []
-    for m in sorted(sel, key=lambda m: m["fala_inicio"]):
-        pre = m.get("pre", PRE_CATEGORIA.get(m["categoria"], PRE_PADRAO))
-        ini = max(SKIP_INICIO, m["fala_inicio"] - pre)
-        fim = min(dur_video, m["fala_fim"] + m.get("pos", POS_FALA) + pos_extra)
+    for ini, fim, mid in sorted(pedacos, key=lambda p: p[0]):
+        ini, fim = max(SKIP_INICIO, ini), min(dur_video, fim)
         if trechos and ini - trechos[-1]["fim"] < GAP_UNIR:
             trechos[-1]["fim"] = max(trechos[-1]["fim"], fim)
-            trechos[-1]["momentos"].append(m["id"])
+            if mid is not None:
+                trechos[-1]["momentos"].append(mid)
+        elif mid is None:                          # saída do box: sem capítulo próprio
+            trechos.append({"inicio": ini, "fim": fim, "momentos": [], "parte": "box"})
         else:
-            trechos.append({"inicio": ini, "fim": fim, "momentos": [m["id"]]})
+            trechos.append({"inicio": ini, "fim": fim, "momentos": [mid]})
     # corte que começa ou termina no meio de uma disputa vai até o começo ou o fim dela,
     # para a briga não ser cortada no meio (no máximo DISPUTA_EXTRA_MAX s em cada ponta)
     for t in trechos:
@@ -77,7 +88,8 @@ while duracao(trechos) > ALVO_MAX:
     candidatos = [m for m in sel if not m.get("essencial")]
     if not candidatos:
         raise SystemExit("Só sobraram momentos essenciais e ainda passa de ALVO_MAX")
-    pior = min(candidatos, key=lambda m: (m["nota"], m["fala_fim"] - m["fala_inicio"]))
+    pior = min(candidatos, key=lambda m: (m["nota"], PRIORIDADE.get(m["categoria"], 0),
+                                         m["fala_fim"] - m["fala_inicio"]))
     sel.remove(pior); removidos.append(pior)
     trechos = montar(sel)
 
@@ -99,7 +111,8 @@ linhas = [f"Duração final estimada: {duracao(trechos) / 60:.1f} min | {len(tre
           f"{len(sel)} momentos usados, {len(removidos)} removidos | pós-fala extra: +{pos_extra:.0f}s", ""]
 for n, t in enumerate(trechos, 1):
     linhas.append(f"#{n:02d} {hms(t['inicio'])} -> {hms(t['fim'])} ({t['fim'] - t['inicio']:.0f}s)"
-                  + (f" ({'começo' if t.get('parte') == 'inicio' else 'fim'} da disputa)" if not t["momentos"]
+                  + (" (" + {"inicio": "começo da disputa", "fim": "fim da disputa", "box": "saída do box"}[t["parte"]] + ")"
+                     if not t["momentos"]
                      else " +disputa" if t.get("disputa") else ""))
     for i in t["momentos"]:
         m = momentos[i]
