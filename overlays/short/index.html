@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- Overlay vertical dos Shorts (09_shorts.py): título do lance no topo, dentro da área segura
+     (o YouTube cobre o rodapé e a lateral direita). Fica até o fim; a duração (45 s) tem que
+     ser >= SHORTS_MAX, o que sobrar é cortado. -->
+<html lang="pt-BR" data-composition-variables='[
+  {"id":"titulo","type":"string","label":"Lance","default":"POR DENTRO DE UM HYPER NA ÚLTIMA VOLTA"},
+  {"id":"pista","type":"string","label":"Pista e carro","default":"WATKINS GLEN · CORVETTE GT3"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --red: #e8102b; --red-dark: #a3061a; --blue: #1d5fe0; --ink: #ffffff; --panel: rgba(8, 10, 18, 0.80); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; color: var(--ink); font-family: "Inter"; }
+      .ita { font-family: "Archivo Black"; font-style: italic; }
+      #topo { position: absolute; left: 0; right: 0; top: 0; height: 640px;
+              background: linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0)); }
+      #bloco { position: absolute; left: 60px; top: 230px; width: 900px; }
+      #kicker { display: inline-block; background: var(--blue); font-weight: 900; font-size: 30px; letter-spacing: 0.22em;
+                padding: 10px 24px; transform: skewX(-14deg); }
+      #kicker span { display: block; transform: skewX(14deg); }
+      #tit { margin-top: 16px; display: inline-block; background: linear-gradient(90deg, var(--red-dark), var(--red));
+             transform: skewX(-10deg); padding: 18px 34px; box-shadow: 16px 0 0 var(--blue); }
+      #tit span { display: block; transform: skewX(10deg); font-size: 74px; line-height: 1.08; }
+      #sub { margin-top: 18px; display: inline-block; background: var(--panel); font-weight: 700; font-size: 28px;
+             letter-spacing: 0.12em; padding: 10px 22px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="45" data-fps="30"
+         data-width="1080" data-height="1920">
+      <div id="cena" class="clip" data-start="0" data-duration="45" data-track-index="0" data-layout-allow-overlap>
+        <div id="topo"></div>
+        <div id="bloco">
+          <div id="kicker"><span>LE MANS ULTIMATE · VR</span></div><br>
+          <div id="tit"><span class="ita" id="titulo"></span></div><br>
+          <div id="sub" data-var-text="pista">WATKINS GLEN · CORVETTE GT3</div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const v = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+      const t = (v.titulo ?? "POR DENTRO DE UM HYPER NA ÚLTIMA VOLTA");
+      const span = document.getElementById("titulo");
+      span.textContent = t;
+      span.style.fontSize = (t.length <= 16 ? 92 : t.length <= 28 ? 78 : t.length <= 44 ? 64 : 54) + "px";
+
+      const tl = gsap.timeline({ paused: true });
+      tl.from("#topo", { opacity: 0, duration: 0.3 }, 0);
+      tl.from("#kicker", { x: -120, opacity: 0, duration: 0.35, ease: "power4.out" }, 0.05);
+      tl.from("#tit", { xPercent: -115, duration: 0.45, ease: "power4.out" }, 0.15);
+      tl.from("#sub", { y: 24, opacity: 0, duration: 0.35, ease: "power3.out" }, 0.45);
+      tl.to("#tit", { scale: 1.03, transformOrigin: "left center", duration: 1.2, yoyo: true, repeat: 1, ease: "sine.inOut" }, 1.0);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

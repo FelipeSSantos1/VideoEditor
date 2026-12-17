@@ -42,7 +42,7 @@ Sem a skill, também funciona em texto livre: "edita a corrida <URL>, largada em
 2. **Conferência da largada** nos frames. Se o `inicio` não bater, o Claude pergunta.
 3. **Transcrição** da narração com Whisper (~6 min).
 4. **Escolha dos momentos:** ultrapassagens, batidas, pit stops, largada e bandeirada, cada um com nota de 1 a 5.
-5. **Render** do vídeo principal (20–25 min) e da abertura de 30 s com "O QUE VEM POR AÍ".
+5. **Render** do vídeo principal (20–25 min, com um selo a cada ganho ou perda de posição e o resumo da corrida antes do card final), da abertura de 30 s com "O QUE VEM POR AÍ" e de 5 Shorts verticais, um por lance da abertura.
 6. **youtube.md** com título, descrição com capítulos, tags e contexto para a capa.
 7. **Com `revisar=false` (padrão):** junta vinheta + abertura + corrida, confere, faz a limpeza e entrega o vídeo final.
    **Com `revisar=true`:** ⏸ pausa para revisão. Você recebe a abertura e a corrida em arquivos separados.
@@ -71,7 +71,8 @@ No fim (direto com `revisar=false`, ou depois do OK com `revisar=true`), a pasta
 ```
 ~/Documents/Streaming/<AAAAMMDD>/
 ├── video_completo.mp4   ← para subir no YouTube
-└── youtube.md           ← título, descrição, tags e contexto da capa
+├── youtube.md           ← título, descrição, tags, Shorts e contexto da capa
+└── shorts/short_1..5.mp4 ← Shorts verticais (1080x1920)
 ```
 
 Todo o resto (vídeo bruto, transcrição, cortes, cache) é apagado de verdade, sem passar pela Lixeira. O vídeo bruto pode ser baixado de novo do YouTube. Com `revisar=false`, ajustes depois da entrega exigem baixar e editar de novo.
@@ -93,8 +94,12 @@ Tudo fica em `scripts/config.py`:
 | Duração alvo do vídeo | `ALVO_MIN`, `ALVO_MAX` |
 | Texto da faixa da abertura | `ABERTURA_TITULO` |
 | Texto do card final | `FINAL_TITULO` |
+| Fade-in do áudio no começo do vídeo | `FADE_INICIO` |
+| Duração e números do resumo da corrida | `RESUMO_DUR`, `RESUMO_CAMPOS` |
+| Duração do selo de posição | `SELO_DUR` (tem que bater com `overlays/selo`) |
+| Janela e duração dos Shorts | `SHORTS_ANTES`, `SHORTS_DEPOIS`, `SHORTS_MIN`, `SHORTS_MAX` |
 | Estilo e volume da música da abertura (vazio = sem música) | `MUSICA_ESTILO`, `MUSICA_BPM`, `MUSICA_LUFS` |
-| Visual dos overlays (cores, fonte, animação) | `overlays/abertura/index.html`, `overlays/final/index.html` |
+| Visual dos overlays (cores, fonte, animação) | `overlays/<abertura, selo, resumo, final, short>/index.html` |
 | Qualidade do vídeo | `VCODEC` |
 
 Para trocar a vinheta, substitua `assets/introdicao.MP4` e apague `assets/vinheta_4k60.mp4`, que é recriada sozinha.
@@ -141,11 +146,13 @@ _editor/
     ├── config.py                     parâmetros
     ├── 00_baixar.py                  download + corrida.json
     ├── 01_transcrever.py             Whisper
+    ├── 02_posicao.py                 posição na tela (OCR)
     ├── 03_calcular_cortes.py         cortes de 20–25 min
     ├── 04_render_final.py            vídeo principal + FCPXML (DaVinci)
     ├── 05_capitulos.py               capítulos do YouTube
     ├── 06_abertura.py                abertura de 30 s com título
     ├── 07_juntar.py                  vinheta + abertura + corrida + vinheta
+    ├── 09_shorts.py                  Shorts verticais dos lances da abertura
     ├── 08_seo.py                     pesquisa de SEO (autocomplete, YouTube API, Trends, vidIQ)
     └── render.py                     funções de render
 ```

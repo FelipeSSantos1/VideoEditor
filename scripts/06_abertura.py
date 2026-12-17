@@ -2,9 +2,8 @@
 Prioridade: coluna "top" em momentos.tsv (1 = melhor); senão, maior nota.
 Janela de cada lance: começa em fala_inicio + abertura_offset (padrão -12 s: nesta live
 o lance aparece 10-20 s antes da fala do narrador)."""
-import subprocess
 from config import *
-from render import juntar, render_overlay
+from render import gerar_musica, juntar, render_overlay
 
 momentos = carregar_momentos()
 top = sorted(momentos, key=lambda m: (m.get("top", 99), -m["nota"]))[:ABERTURA_TOP]
@@ -30,8 +29,7 @@ overlay = render_overlay("abertura", {
 musica = None
 if MUSICA_ESTILO:                       # trilha nova a cada corrida, ~3 min (ACE-Step)
     print("  música (ACE-Step)", flush=True)
-    musica = proximo_livre(CORTES / "abertura_musica.wav")
-    subprocess.run(["uv", "run", "--project", str(ACE_STEP), "python", "-I", str(EDITOR / "scripts" / "musica_ace.py"),
-                    str(ACE_STEP), str(musica), MUSICA_ESTILO, str(MUSICA_BPM), str(ABERTURA_DUR + 2),
-                    str(int(INFO["data"]))], check=True)
-juntar(trechos, proximo_livre(SAIDA / "abertura_30s.mp4"), fade_fim=0.5, sobrepor=overlay, musica=musica)
+    musica = gerar_musica(proximo_livre(CORTES / "abertura_musica.wav"), ABERTURA_DUR + 2, int(INFO["data"]))
+# fade-in no áudio: o play não começa com o volume no máximo
+juntar(trechos, proximo_livre(SAIDA / "abertura_30s.mp4"), fade_fim=0.5, fade_ini=FADE_INICIO,
+       sobrepor=[(overlay, 0)], musica=musica)

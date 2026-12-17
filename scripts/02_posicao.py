@@ -107,8 +107,7 @@ for t, v in lidas:
             mudancas.append(f"{hms(quando)}  {atual}º → {novo}º  ({'ganhou' if novo < atual else 'perdeu'} "
                             f"{abs(atual - novo)})")
         atual = novo
-    if atual is not None and (len(tsv) == 1 or not tsv[-1].endswith(f"\t{atual}")):
-        tsv.append(f"{hms(t)}\t{atual}")
+        tsv.append(f"{hms(quando)}\t{atual}")                 # mesmo tempo do mudancas.txt
 (POSICAO / "posicao.tsv").write_text("\n".join(tsv) + "\n")
 (POSICAO / "leituras.tsv").write_text("tempo\tlidas\n" + "".join(          # bruto, frame a frame
     f"{hms(t)}\t{','.join(map(str, vs))}\n" for t, vs in por_frame if vs))

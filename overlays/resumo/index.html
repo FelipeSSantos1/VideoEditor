@@ -1,0 +1,162 @@
+<!doctype html>
+<!-- Overlay do resumo da corrida (04_render_final.py): entra nos RESUMO_DUR s que terminam
+     onde começa o card final. Números do "resumo" no corrida.json; gráfico do posicao.tsv.
+     A duração (12 s) tem que bater com RESUMO_DUR. -->
+<html lang="pt-BR" data-composition-variables='[
+  {"id":"titulo","type":"string","label":"Faixa","default":"RESUMO DA CORRIDA"},
+  {"id":"largada","type":"string","label":"Largada","default":"14"},
+  {"id":"final","type":"string","label":"Chegada","default":"16"},
+  {"id":"classe","type":"string","label":"Classe","default":"GT3"},
+  {"id":"geral","type":"string","label":"Geral","default":"34º NO GERAL"},
+  {"id":"serie","type":"string","label":"Posição por minuto (JSON)","default":"[[0,14],[1,13],[3,12],[5,11],[8,9],[16,24],[20,19],[24,15],[30,16],[33,16]]"},
+  {"id":"stats","type":"string","label":"Números (JSON [valor, rótulo])","default":"[[\"5\",\"ULTRAPASSAGENS\"],[\"1\",\"RODADAS\"],[\"1\",\"BATIDAS E TOQUES\"],[\"SIM\",\"BANDEIRA AMARELA\"],[\"1\",\"PIT STOPS\"],[\"1:46.7\",\"MELHOR VOLTA\"]]"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --red: #e8102b; --red-dark: #a3061a; --blue: #1d5fe0; --ink: #ffffff; --panel: rgba(255, 255, 255, 0.07); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; color: var(--ink); font-family: "Inter"; }
+      .ita { font-family: "Archivo Black"; font-style: italic; }
+
+      #fundo { position: absolute; inset: 0; background: linear-gradient(115deg, rgba(40, 4, 10, 0.86), rgba(6, 8, 16, 0.84) 45%, rgba(4, 14, 40, 0.86)); }
+
+      #faixa { position: absolute; left: -30px; top: 40px; height: 100px; display: flex; }
+      #faixa .bloco { background: linear-gradient(90deg, var(--red-dark), var(--red)); transform: skewX(-14deg);
+                      padding: 0 46px 0 70px; display: flex; align-items: center; }
+      #faixa .bloco span { display: block; transform: skewX(14deg); font-size: 50px; }
+      #faixa .risco { width: 18px; margin-left: 10px; background: var(--blue); transform: skewX(-14deg); }
+
+      /* Largada -> chegada */
+      #placar { position: absolute; left: 110px; top: 190px; width: 900px; display: flex; align-items: flex-end; gap: 34px; }
+      .pos .rot { font-weight: 800; font-size: 24px; letter-spacing: 0.25em; opacity: 0.75; }
+      .pos .num { font-size: 150px; line-height: 1; }
+      .pos .num small { font-size: 70px; vertical-align: top; }
+      #seta { width: 120px; height: 120px; margin-bottom: 18px; }
+      #chip { position: absolute; left: 110px; top: 400px; font-weight: 700; font-size: 28px; letter-spacing: 0.14em;
+              background: var(--blue); padding: 8px 22px; transform: skewX(-14deg); }
+      #chip span { display: block; transform: skewX(14deg); }
+
+      /* Gráfico */
+      #grafico { position: absolute; left: 110px; top: 490px; width: 900px; height: 500px; }
+      #grafico .tit { font-weight: 800; font-size: 22px; letter-spacing: 0.25em; opacity: 0.7; margin-bottom: 10px; }
+      #grafico svg { overflow: visible; }
+      #grafico text { font-family: "Inter"; font-size: 20px; fill: rgba(255,255,255,0.6); font-weight: 600; }
+      #grafico .melhor { font-family: "Archivo Black"; font-style: italic; font-size: 24px; fill: #fff; }
+
+      /* Números */
+      #stats { position: absolute; left: 1090px; top: 190px; width: 740px; display: grid;
+               grid-template-columns: 1fr 1fr; gap: 22px; }
+      .tile { background: var(--panel); border-left: 10px solid var(--red); padding: 26px 26px 22px; height: 220px;
+              display: flex; flex-direction: column; justify-content: flex-end; }
+      .tile:nth-child(4n+2), .tile:nth-child(4n+3) { border-left-color: var(--blue); }
+      .tile .v { font-size: 80px; line-height: 1.05; white-space: nowrap; }
+      .tile .v.longo { font-size: 62px; }
+      .tile .r { font-weight: 800; font-size: 22px; letter-spacing: 0.16em; opacity: 0.8; margin-top: 8px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="12" data-fps="30"
+         data-width="1920" data-height="1080">
+      <div id="cena" class="clip" data-start="0" data-duration="12" data-track-index="0" data-layout-allow-overlap>
+        <div id="fundo"></div>
+        <div id="faixa"><div class="bloco"><span class="ita" data-var-text="titulo">RESUMO DA CORRIDA</span></div><div class="risco"></div></div>
+        <div id="placar">
+          <div class="pos" id="p1"><div class="rot">LARGADA</div><div class="num ita" id="largada"></div></div>
+          <svg id="seta" viewBox="0 0 120 120"><path d="M10 60 H92 M66 30 L98 60 L66 90" stroke="#e8102b" stroke-width="16" fill="none" stroke-linecap="square"/></svg>
+          <div class="pos" id="p2"><div class="rot">CHEGADA</div><div class="num ita" id="final"></div></div>
+        </div>
+        <div id="chip"><span id="chiptxt"></span></div>
+        <div id="grafico">
+          <div class="tit">POSIÇÃO NA CORRIDA</div>
+          <svg id="svg" width="900" height="440"></svg>
+        </div>
+        <div id="stats"></div>
+      </div>
+    </div>
+    <script>
+      const v = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+      const get = (k, d) => (v[k] ?? d);
+      const NS = "http://www.w3.org/2000/svg";
+      const el = (tag, at, pai) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); pai.appendChild(e); return e; };
+      const ord = (n) => n ? `${n}<small>º</small>` : "—";
+
+      document.getElementById("largada").innerHTML = ord(get("largada", "14"));
+      document.getElementById("final").innerHTML = ord(get("final", "16"));
+      const chip = [get("classe", "GT3"), get("geral", "34º NO GERAL")].filter(Boolean).join(" · ");
+      document.getElementById("chiptxt").textContent = chip;
+      if (!chip) document.getElementById("chip").style.display = "none";
+
+      // números
+      const stats = JSON.parse(get("stats", "[]")).slice(0, 6);
+      const box = document.getElementById("stats");
+      stats.forEach(([val, rot]) => {
+        const t = document.createElement("div"); t.className = "tile";
+        t.innerHTML = `<div class="v ita${val.length > 4 ? " longo" : ""}"></div><div class="r"></div>`;
+        t.querySelector(".v").textContent = val; t.querySelector(".r").textContent = rot;
+        box.appendChild(t);
+      });
+
+      // gráfico: degraus da posição; posição 1 em cima
+      const serie = JSON.parse(get("serie", "[]"));
+      const svg = document.getElementById("svg");
+      const W = 840, H = 380, X0 = 60, Y0 = 20;
+      let linha = null, area = null, melhorG = null;
+      if (serie.length > 1) {
+        const xs = serie.map(p => p[0]), ps = serie.map(p => p[1]);
+        const xmin = xs[0], xmax = xs[xs.length - 1] || 1;
+        const pmin = Math.max(1, Math.min(...ps) - 1), pmax = Math.max(...ps) + 1;
+        const X = x => X0 + (x - xmin) / (xmax - xmin || 1) * W;
+        const Y = p => Y0 + (p - pmin) / (pmax - pmin || 1) * H;
+        const passo = Math.max(1, Math.ceil((pmax - pmin) / 5));
+        for (let p = pmin; p <= pmax; p += passo) {
+          el("line", { x1: X0, x2: X0 + W, y1: Y(p), y2: Y(p), stroke: "rgba(255,255,255,0.12)", "stroke-width": 2 }, svg);
+          el("text", { x: X0 - 14, y: Y(p) + 7, "text-anchor": "end" }, svg).textContent = p + "º";
+        }
+        const passoX = (xmax - xmin) > 40 ? 10 : 5;
+        for (let x = Math.ceil(xmin / passoX) * passoX; x <= xmax; x += passoX)
+          el("text", { x: X(x), y: Y0 + H + 34, "text-anchor": "middle" }, svg).textContent = x + "'";
+        let d = `M${X(xs[0])},${Y(ps[0])}`;
+        for (let i = 1; i < serie.length; i++) d += ` H${X(xs[i])} V${Y(ps[i])}`;
+        const grad = el("linearGradient", { id: "g", x1: 0, y1: 0, x2: 0, y2: 1 }, el("defs", {}, svg));
+        el("stop", { offset: "0", "stop-color": "#e8102b", "stop-opacity": 0.45 }, grad);
+        el("stop", { offset: "1", "stop-color": "#1d5fe0", "stop-opacity": 0.05 }, grad);
+        area = el("path", { d: `${d} V${Y0 + H} H${X(xs[0])} Z`, fill: "url(#g)" }, svg);
+        linha = el("path", { d, fill: "none", stroke: "#ffffff", "stroke-width": 6, "stroke-linejoin": "round" }, svg);
+        const L = linha.getTotalLength();
+        linha.setAttribute("stroke-dasharray", L); linha.setAttribute("stroke-dashoffset", L);
+        const melhor = Math.min(...ps), i = ps.indexOf(melhor);
+        melhorG = el("g", {}, svg);
+        el("circle", { cx: X(xs[i]), cy: Y(melhor), r: 11, fill: "#e8102b", stroke: "#fff", "stroke-width": 4 }, melhorG);
+        el("text", { x: X(xs[i]) + 18, y: Y(melhor) - 16, class: "melhor" }, melhorG).textContent = `MELHOR: ${melhor}º`;
+      } else {
+        document.getElementById("grafico").style.display = "none";
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      tl.from("#fundo", { opacity: 0, duration: 0.45, ease: "power2.out" }, 0);
+      tl.from("#faixa .bloco", { xPercent: -110, duration: 0.45, ease: "power4.out" }, 0.1);
+      tl.from("#faixa .risco", { xPercent: -600, opacity: 0, duration: 0.5, ease: "power4.out" }, 0.2);
+      tl.from("#p1", { y: 60, opacity: 0, duration: 0.45, ease: "back.out(1.6)" }, 0.35);
+      tl.from("#seta", { x: -40, opacity: 0, duration: 0.4, ease: "power3.out" }, 0.65);
+      tl.from("#p2", { y: 60, opacity: 0, duration: 0.45, ease: "back.out(1.6)" }, 0.85);
+      tl.from("#chip", { x: -40, opacity: 0, duration: 0.4, ease: "power3.out" }, 1.05);
+      if (linha) {
+        tl.from("#grafico .tit", { opacity: 0, duration: 0.4 }, 1.1);
+        tl.from("#svg line, #svg text:not(.melhor)", { opacity: 0, duration: 0.4 }, 1.1);
+        tl.to(linha, { attr: { "stroke-dashoffset": 0 }, duration: 3.2, ease: "power1.inOut" }, 1.3);
+        tl.from(area, { opacity: 0, duration: 1.2 }, 3.4);
+        tl.from(melhorG, { scale: 0, opacity: 0, transformOrigin: "center", duration: 0.4, ease: "back.out(2)" }, 4.5);
+      }
+      tl.from(".tile", { x: 80, opacity: 0, duration: 0.45, ease: "power3.out", stagger: 0.15 }, 1.4);
+      tl.to("#cena > *:not(#fundo)", { opacity: 0, duration: 0.35, ease: "power2.in" }, 11.3);
+      tl.to("#fundo", { opacity: 0, duration: 0.4, ease: "power2.in" }, 11.55);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

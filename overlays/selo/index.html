@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- Selos de posição (04_render_final.py): um a cada SELO_DUR s (4,5), na ordem da lista
+     "selos" ([[de, para], ...]). O 04 renderiza só até n x 4,5 s (--end) e põe cada selo
+     no tempo da sua mudança. Verde quando ganha posição, vermelho quando perde.
+     O tamanho do slot (4,5 s) tem que bater com SELO_DUR; cabem até 60 selos. -->
+<html lang="pt-BR" data-composition-variables='[
+  {"id":"selos","type":"string","label":"Selos (JSON [[de, para], ...])","default":"[[22, 21], [21, 23]]"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --panel: rgba(8, 10, 18, 0.82); --ink: #ffffff; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; color: var(--ink); font-family: "Inter"; }
+      .ita { font-family: "Archivo Black"; font-style: italic; }
+      .ganho { --cor: #0f8a3c; --cor2: #22c55e; }
+      .perda { --cor: #a3061a; --cor2: #e8102b; }
+      /* no teto do cockpit, entre o retrovisor e o para-brisa */
+      .selo { position: absolute; right: -30px; top: 165px; height: 96px; display: flex; visibility: hidden; }
+      .risco { width: 16px; margin-right: 10px; background: var(--cor2); transform: skewX(-14deg); }
+      .bloco { background: var(--panel); transform: skewX(-14deg); display: flex; }
+      .tag { background: linear-gradient(90deg, var(--cor), var(--cor2)); display: flex; align-items: center; padding: 0 26px; }
+      .tag span { display: block; transform: skewX(14deg); font-size: 46px; }
+      .in { transform: skewX(14deg); display: flex; align-items: center; gap: 18px; padding: 0 70px 0 30px; }
+      .de { font-size: 40px; opacity: 0.5; text-decoration: line-through; text-decoration-thickness: 4px; }
+      .seta { font-size: 34px; color: var(--cor2); }
+      .para { font-size: 64px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="270" data-fps="30"
+         data-width="1920" data-height="1080">
+      <div id="cena" class="clip" data-start="0" data-duration="270" data-track-index="0" data-layout-allow-overlap></div>
+    </div>
+    <script>
+      const SLOT = 4.5;
+      const v = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+      const selos = JSON.parse(v.selos || "[[22, 21], [21, 23]]").slice(0, 60);
+      const cena = document.getElementById("cena");
+      const tl = gsap.timeline({ paused: true });
+      selos.forEach(([de, para], k) => {
+        const d = para - de, s = document.createElement("div");
+        s.className = "selo " + (d < 0 ? "ganho" : "perda");
+        s.innerHTML = `<div class="risco"></div><div class="bloco"><div class="tag"><span class="ita">${d < 0 ? "▲ +" + (-d) : "▼ −" + d}</span></div>`
+                    + `<div class="in"><div class="de ita">${de}º</div><div class="seta ita">➜</div><div class="para ita">${para}º</div></div></div>`;
+        cena.appendChild(s);
+        const t0 = k * SLOT, bloco = s.querySelector(".bloco"), risco = s.querySelector(".risco");
+        tl.set(s, { visibility: "visible" }, t0);
+        tl.from(bloco, { xPercent: 110, duration: 0.45, ease: "power4.out" }, t0 + 0.02);
+        tl.from(risco, { x: 400, opacity: 0, duration: 0.5, ease: "power4.out" }, t0 + 0.09);
+        tl.from(s.querySelector(".para"), { scale: 1.8, opacity: 0, duration: 0.4, ease: "back.out(2)" }, t0 + 0.5);
+        tl.from(s.querySelector(".tag span"), { y: 30, opacity: 0, duration: 0.3, ease: "power3.out" }, t0 + 0.65);
+        tl.to([bloco, risco], { xPercent: 120, duration: 0.35, ease: "power3.in" }, t0 + 4.05);
+        tl.set(s, { visibility: "hidden" }, t0 + SLOT - 0.02);
+      });
+      tl.set({}, {}, 270);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

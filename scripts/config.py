@@ -52,6 +52,7 @@ ACODEC = ["-c:a", "aac", "-b:a", "320k", "-ar", "48000"]
 ABERTURA_DUR = 30
 ABERTURA_TOP = 5
 ABERTURA_TITULO = "O QUE VEM POR AÍ"     # faixa fixa no canto da abertura
+FADE_INICIO = 3.5      # s de fade-in no áudio do começo do vídeo (só o som; a imagem começa direto)
 
 # Trilha de fundo da abertura, gerada a cada corrida pelo ACE-Step (seed = data da corrida,
 # então a mesma corrida gera a mesma música). Vazio = sem música.
@@ -62,10 +63,27 @@ MUSICA_BPM = 140
 MUSICA_LUFS = -19      # volume da música antes da mixagem (o jogo + narração ficam em ~-16)
 ACE_STEP = Path.home() / "Projects" / "Playground" / "ACE-Step-1.5"
 
+# PASSO 6b: Shorts (09_shorts.py), um por lance da abertura. Janela em s em volta do lance:
+SHORTS_ANTES = 4       # antes do começo do lance (o mesmo da abertura)
+SHORTS_DEPOIS = 2      # depois do fim da fala do narrador sobre ele
+SHORTS_MIN = 15
+SHORTS_MAX = 45        # overlays/short tem 45 s; não passe disso
+
 # PASSO 4 e 7: texto nos últimos FINAL_DUR s do vídeo completo (fim da corrida + vinheta),
 # junto com o card do YouTube que leva para a live completa. As setas são animadas no overlay.
 FINAL_DUR = 10
 FINAL_TITULO = "A CORRIDA INTEIRA, SEM CORTES"     # vazio = sem texto
+
+# PASSO 4: selo de posição (overlays/selo) em cada mudança do posicao.tsv que entra nos cortes,
+# verde quando ganha e vermelho quando perde. O slot de 4,5 s tem que bater com overlays/selo.
+SELO_DUR = 4.5
+
+# PASSO 4: resumo da corrida (gráfico da posição + números) nos RESUMO_DUR s antes do card final.
+# Os números vêm de "resumo" no corrida.json (escrito no passo 4); o gráfico, de posicao/posicao.tsv.
+# Sem "resumo" no corrida.json, o vídeo sai sem ele. A duração tem que bater com overlays/resumo.
+RESUMO_DUR = 12
+RESUMO_CAMPOS = [("ultrapassagens", "ULTRAPASSAGENS"), ("rodadas", "RODADAS"), ("batidas", "BATIDAS E TOQUES"),
+                 ("amarelas", "BANDEIRA AMARELA"), ("pits", "PIT STOPS"), ("melhor_volta", "MELHOR VOLTA")]
 
 # Overlays animados (HyperFrames: HTML -> MOV com transparência). Visual e duração em
 # overlays/<nome>/index.html (a duração lá tem que bater com ABERTURA_DUR e FINAL_DUR).
