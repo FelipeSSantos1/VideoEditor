@@ -40,7 +40,20 @@ def montar(sel, pos_extra=0.0):
                 t["inicio"] = max(SKIP_INICIO, d_ini, t["inicio"] - DISPUTA_EXTRA_MAX); t["disputa"] = True
             if d_ini < t["fim"] < d_fim:
                 t["fim"] = min(dur_video, d_fim, t["fim"] + DISPUTA_EXTRA_MAX); t["disputa"] = True
-    unidos = []                                    # os que passaram a se encostar viram um só
+    # briga longa que entrou no vídeo: se o começo ou o fim dela ainda ficou de fora, entra um trecho
+    # de retomada (sem momento próprio), para quem assiste ver como começou e como terminou
+    retomadas = []
+    for d_ini, d_fim in disputas:
+        if not any(t["inicio"] < d_fim and t["fim"] > d_ini for t in trechos):
+            continue
+        if not any(t["inicio"] <= d_ini <= t["fim"] for t in trechos):
+            retomadas.append({"inicio": max(SKIP_INICIO, d_ini - DISPUTA_COMECO[0]), "fim": d_ini + DISPUTA_COMECO[1],
+                              "momentos": [], "disputa": True, "parte": "inicio"})
+        if not any(t["inicio"] <= d_fim <= t["fim"] for t in trechos):
+            retomadas.append({"inicio": d_fim - DISPUTA_FIM[0], "fim": min(dur_video, d_fim + DISPUTA_FIM[1]),
+                              "momentos": [], "disputa": True, "parte": "fim"})
+    trechos += retomadas
+    unidos = []                                   # os que passaram a se encostar viram um só
     for t in sorted(trechos, key=lambda t: t["inicio"]):
         if unidos and t["inicio"] - unidos[-1]["fim"] < GAP_UNIR:
             unidos[-1]["fim"] = max(unidos[-1]["fim"], t["fim"])
@@ -86,7 +99,8 @@ linhas = [f"Duração final estimada: {duracao(trechos) / 60:.1f} min | {len(tre
           f"{len(sel)} momentos usados, {len(removidos)} removidos | pós-fala extra: +{pos_extra:.0f}s", ""]
 for n, t in enumerate(trechos, 1):
     linhas.append(f"#{n:02d} {hms(t['inicio'])} -> {hms(t['fim'])} ({t['fim'] - t['inicio']:.0f}s)"
-                  + (" +disputa" if t.get("disputa") else ""))
+                  + (f" ({'começo' if t.get('parte') == 'inicio' else 'fim'} da disputa)" if not t["momentos"]
+                     else " +disputa" if t.get("disputa") else ""))
     for i in t["momentos"]:
         m = momentos[i]
         linhas.append(f"     [{m['nota']}] {m['categoria']}: {m['descricao']}")

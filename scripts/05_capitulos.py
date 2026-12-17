@@ -13,10 +13,15 @@ def mmss(s):
 
 
 linhas = ["0:00 O que vem por aí"]
-t = ABERTURA_DUR
+t, comeco = ABERTURA_DUR, None
 for tr in trechos:
-    m = max((momentos[i] for i in tr["momentos"]), key=lambda m: m["nota"])
-    linhas.append(f"{mmss(t)} [{m['nota']}] {m['descricao']}")
+    if not tr["momentos"]:          # retomada de disputa (03): o começo abre o capítulo seguinte; o fim, nenhum
+        if tr.get("parte") == "inicio" and comeco is None:
+            comeco = t
+    else:
+        m = max((momentos[i] for i in tr["momentos"]), key=lambda m: m["nota"])
+        linhas.append(f"{mmss(t if comeco is None else comeco)} [{m['nota']}] {m['descricao']}")
+        comeco = None
     t += tr["fim"] - tr["inicio"] - XFADE
 (CORTES / "capitulos.txt").write_text("\n".join(linhas) + "\n")
 print("\n".join(linhas))

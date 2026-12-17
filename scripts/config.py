@@ -36,6 +36,8 @@ DISPUTA_SAI = 1.2            # sai acima disto (folga contra leitura que oscila)
 DISPUTA_BURACO = 15          # s sem leitura colada que ainda contam como a mesma disputa
 DISPUTA_MIN = 15             # s de duração mínima
 DISPUTA_EXTRA_MAX = 90       # PASSO 3: corte que cai no meio de uma disputa cresce no máximo X s em cada ponta
+DISPUTA_COMECO = (10, 20)    # PASSO 3: se o começo ainda ficou de fora, trecho de X s antes a Y s depois dele
+DISPUTA_FIM = (30, 10)       # PASSO 3: idem para o fim: os últimos X s da disputa e Y s depois
 
 # PASSO 3
 PRE_PADRAO = 20      # s antes da fala

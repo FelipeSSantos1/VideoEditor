@@ -63,7 +63,7 @@ Leia a transcrição inteira e escreva `<pasta>/edicao/cortes/momentos.tsv`, com
 $PY scripts/03_calcular_cortes.py <pasta>
 $PY scripts/05_capitulos.py <pasta>
 ```
-Leia `cortes/resumo.txt`: precisa dar entre 20 e 25 min. Veja também quais momentos ficaram de fora. Trechos marcados `+disputa` foram esticados pelo `disputas.tsv` (no máximo `DISPUTA_EXTRA_MAX` = 90 s em cada ponta), para a briga não ser cortada no meio; se um deles ficou longo demais, apague a linha da disputa no `disputas.tsv` e rode o 03 de novo.
+Leia `cortes/resumo.txt`: precisa dar entre 20 e 25 min. Veja também quais momentos ficaram de fora. Trechos marcados `+disputa` foram esticados pelo `disputas.tsv` (no máximo `DISPUTA_EXTRA_MAX` = 90 s em cada ponta), para a briga não ser cortada no meio. Numa disputa mais longa que isso, se o começo ou o fim dela ainda ficou de fora, o 03 acrescenta um trecho de retomada (`DISPUTA_COMECO`: 10 s antes a 20 s depois do começo; `DISPUTA_FIM`: os últimos 30 s e 10 s depois), marcado `(começo da disputa)` ou `(fim da disputa)`, para quem assiste ver como a briga começou e terminou. Esses trechos não viram capítulo. Se um deles ficou longo demais, apague a linha da disputa no `disputas.tsv` e rode o 03 de novo.
 
 ## 6. Render (~35 a 55 min, em background: o 04 em paralelo com o 06 e depois o 09)
 ```
