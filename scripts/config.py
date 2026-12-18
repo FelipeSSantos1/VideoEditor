@@ -27,7 +27,7 @@ WHISPER_MODEL = "mlx-community/whisper-large-v3-mlx"
 IDIOMA = "pt"
 
 # PASSO 2b: posição lida na tela (OCR)
-OCR_PILOTO = r"F\s*Felipe"   # nome do piloto como aparece nas tabelas Race e Relative
+OCR_PILOTO = r"[FS]\s*Felipe"   # nome do piloto como aparece nas tabelas Race e Relative
 OCR_CARRO = "6"              # número do carro, se o corrida.json não tiver "numero"
 OCR_INTERVALO = 2            # s entre frames lidos
 # disputa (só ataque) = gap para o carro da frente, lido na tabela Race, abaixo de DISPUTA_GAP s
