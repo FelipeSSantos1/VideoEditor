@@ -1,12 +1,12 @@
 ---
 name: nova-corrida
 description: Edita uma live de corrida do Le Mans Ultimate (YouTube) em vídeo de melhores momentos com abertura de 30 s, vinheta e youtube.md, e faz a pesquisa de SEO (palavras-chave e concorrência). Use quando o usuário colar a URL de uma live nova, digitar /nova-corrida ou pedir só o SEO de um youtube.md ou vídeo publicado (--seo-only).
-argument-hint: URL inicio=h:mm:ss pista=<nome> carro=<nome> [classe=GT3] [numero=6] [revisar=false] [--no-vidiq] | --seo-only <youtube.md | URL ou ID do vídeo> [--idiomas pt,en] [--no-vidiq]
+argument-hint: URL inicio=h:mm:ss pista=<nome> carro=<nome> [classe=GT3] [revisar=false] [--no-vidiq] | --seo-only <youtube.md | URL ou ID do vídeo> [--idiomas pt,en] [--no-vidiq]
 ---
 
 # /nova-corrida: roteiro completo
 
-Entrada: `$ARGUMENTS`. **Se começar com `--seo-only`, pule direto para o passo 10** (modo só SEO: não baixa, não transcreve, não renderiza nada; o alvo é um `youtube.md` ou a URL/ID de um vídeo já publicado). No fluxo completo, são obrigatórios **URL**, **inicio** (momento da largada no vídeo do YouTube), **pista** e **carro**; **classe** é opcional (GT3, Hypercar, LMP2…). **numero** é opcional: o número do carro na tabela Race (padrão `OCR_CARRO` = 6); passe para o 00 com `--numero`. **revisar** é opcional, `true` ou `false`, e o padrão é `false`:
+Entrada: `$ARGUMENTS`. **Se começar com `--seo-only`, pule direto para o passo 10** (modo só SEO: não baixa, não transcreve, não renderiza nada; o alvo é um `youtube.md` ou a URL/ID de um vídeo já publicado). No fluxo completo, são obrigatórios **URL**, **inicio** (momento da largada no vídeo do YouTube), **pista** e **carro**; **classe** é opcional (GT3, Hypercar, LMP2…). **revisar** é opcional, `true` ou `false`, e o padrão é `false`:
 - `revisar=false` (ou sem a flag): faz tudo de ponta a ponta sem parar. No passo 8 confere e segue direto para o passo 9 (juntar, entregar e limpar). Chamar a skill sem `revisar=true` já é a autorização para apagar o resto da pasta no fim.
 - `revisar=true`: para no passo 8 e espera o OK, como antes.
 

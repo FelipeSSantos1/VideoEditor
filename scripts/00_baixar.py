@@ -11,7 +11,6 @@ ap.add_argument("--inicio", required=True, help="momento da largada no vídeo (m
 ap.add_argument("--pista", required=True)
 ap.add_argument("--carro", required=True)
 ap.add_argument("--classe", default="")
-ap.add_argument("--numero", default="", help="número do carro (para o OCR da posição; padrão OCR_CARRO)")
 a = ap.parse_args()
 
 # pasta: reaproveita a que já tem esta URL; senão cria pela data da live
@@ -27,8 +26,7 @@ if pasta is None:
     pasta.mkdir()
     (pasta / "corrida.json").write_text(json.dumps(
         {"url": a.url, "titulo_live": titulo, "data": data, "inicio": a.inicio, "inicio_s": seg(a.inicio),
-         "pista": a.pista, "carro": a.carro, "classe": a.classe,
-         **({"numero": a.numero} if a.numero else {})}, ensure_ascii=False, indent=1))
+         "pista": a.pista, "carro": a.carro, "classe": a.classe}, ensure_ascii=False, indent=1))
 print(f"PASTA: {pasta}", flush=True)
 
 video = pasta / "rawvideo.mp4"

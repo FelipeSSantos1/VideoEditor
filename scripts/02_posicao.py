@@ -2,7 +2,7 @@
 Usa as duas tabelas do HUD:
 - Relative: "23 [GT3] F Felipe": a posição vem colada no selo da classe.
 - Race: "23 [logo] 6 F Felipe": os números à esquerda são a posição e o número do carro
-  ("numero" no corrida.json, ou OCR_CARRO), que serve de âncora e é descartado.
+  (o LMU sorteia um a cada corrida; é detectado aqui), que serve de âncora e é descartado.
 As tabelas se mexem com a cabeça no VR; a Race fica inclinada, então a linha é seguida pela
 inclinação entre o nome e o número do carro.
 Saída (tempos absolutos no rawvideo.mp4, como a transcrição): edicao/posicao/posicao.tsv
@@ -103,7 +103,28 @@ with tempfile.TemporaryDirectory() as tmp:
         if i % 200 == 0:
             print(f"  {i}/{len(frames)}", flush=True)
 
-carro = str(INFO.get("numero", OCR_CARRO))
+
+
+def numero_do_carro(brutos):
+    """O número do carro muda a cada corrida (o LMU sorteia). Na Race ele é o número colado à esquerda
+    do nome; na Relative o que fica colado é o selo da classe ("3 GT3"), descartado. Vale o mais lido."""
+    cont = Counter()
+    for res in brutos:
+        for t, _, box in res:
+            if not NOME.search(t):
+                continue
+            perto = [(dx, t2) for dx, dy, t2 in linha(res, box) if abs(dy) < box[3] * 0.6 and dx < 0.05]
+            if perto and re.fullmatch(r"[\d\s]+", t2 := min(perto)[1]):      # "29" ou "3 29"; nunca "GT3"
+                cont[NUM.findall(t2)[-1]] += 1
+    if not cont:
+        raise SystemExit("número do carro não encontrado: o nome do piloto (OCR_PILOTO) não apareceu na tabela Race")
+    carro, n = cont.most_common(1)[0]
+    print(f"  número do carro: {carro} ({n} de {sum(cont.values())} leituras; outros: {cont.most_common(4)[1:]})",
+          flush=True)
+    return carro
+
+
+carro = numero_do_carro(brutos)
 por_frame = []
 for i, res in enumerate(brutos):
     p = leituras(res, carro)
