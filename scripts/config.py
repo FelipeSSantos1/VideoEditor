@@ -102,6 +102,19 @@ RESUMO_CAMPOS = [("ultrapassagens", "ULTRAPASSAGENS"), ("rodadas", "RODADAS"), (
 OVERLAYS = EDITOR / "overlays"
 HYPERFRAMES = ["npx", "--yes", "hyperframes@0.10.46"]
 
+# Efeitos sonoros das animações dos overlays (assets/sfx, CC0; origem em CREDITOS.md).
+# som -> (arquivo, s do começo do arquivo até o pico): o pico cai no tempo da deixa.
+SFX_SONS = {"whoosh": (EDITOR / "assets" / "sfx" / "whoosh.wav", 0.25),
+            "impacto": (EDITOR / "assets" / "sfx" / "impacto.wav", 0.0)}
+SFX_VOLUME = -8      # dB sobre os arquivos (pico em -1 dB); o jogo + narração ficam em ~-16 LUFS
+# deixas de cada overlay: (som, s depois que o overlay entra), batendo com a animação em overlays/<nome>.
+# A abertura ganha também um impacto em cada troca de lance e na pergunta do fim (06_abertura.py).
+SFX = {"selo": [("whoosh", 0.12), ("impacto", 0.6)],
+       "resumo": [("whoosh", 0.2), ("impacto", 0.45), ("impacto", 0.95)],
+       "final": [("whoosh", 0.15)],
+       "abertura": [("whoosh", 0.1)],
+       "short": [("whoosh", 0.25)]}
+
 # PASSO 10: pesquisa de SEO (scripts/08_seo.py). Idioma -> (hl, gl) do autocomplete, da API e do Trends.
 SEO_IDIOMAS = {"pt": ("pt", "BR"), "en": ("en", "US")}
 SEO_SEMENTES_FIXAS = ["le mans ultimate", "lmu", "le mans ultimate vr", "sim racing vr"]

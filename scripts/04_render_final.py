@@ -2,7 +2,7 @@
 import json, subprocess
 from fractions import Fraction
 from config import *
-from render import juntar, render_overlay
+from render import juntar, render_overlay, sons
 
 trechos = json.loads((CORTES / "cortes.json").read_text())
 SAIDA.mkdir(parents=True, exist_ok=True)
@@ -59,7 +59,7 @@ print(f"FCPXML salvo: {fcpxml.name}")
 vinheta_dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                                              "-of", "csv=p=0", str(VINHETA)]))
 ultimos = max(FINAL_DUR - vinheta_dur, 0.001)
-sobrepor = []
+sobrepor, efeitos = [], []
 posicao = []                             # [(t no rawvideo, posição)], uma linha por mudança (02_posicao.py)
 arq = EDICAO / "posicao" / "posicao.tsv"
 for linha in (arq.read_text().splitlines()[1:] if arq.exists() else []):
@@ -85,6 +85,7 @@ if selos:
     mov = render_overlay("selo", {"selos": json.dumps([[de, para] for _, de, para in selos])},
                          proximo_livre(CORTES / "selos_overlay.mov"), fim=len(selos) * SELO_DUR)
     sobrepor += [(mov, onde, k * SELO_DUR, SELO_DUR) for k, (onde, _, _) in enumerate(selos)]
+    efeitos += [x for onde, _, _ in selos for x in sons("selo", onde)]
 if resumo := INFO.get("resumo"):         # resumo da corrida, terminando onde começa o card final
     fim = trechos[-1]["fim"]
     serie = [[round((t - SKIP_INICIO) / 60, 2), p] for t, p in posicao if t <= fim]
@@ -99,7 +100,9 @@ if resumo := INFO.get("resumo"):         # resumo da corrida, terminando onde co
         "stats": json.dumps([[str(resumo[k]).upper(), rotulo] for k, rotulo in RESUMO_CAMPOS
                              if resumo.get(k) not in (None, "")]),
     }, proximo_livre(CORTES / "resumo_overlay.mov")), -(ultimos + RESUMO_DUR)))
+    efeitos += sons("resumo", -(ultimos + RESUMO_DUR))
 if FINAL_TITULO:
     sobrepor.append((render_overlay("final", {"titulo": FINAL_TITULO},
                                     proximo_livre(CORTES / "final_overlay.mov")), -ultimos))
-juntar([(t["inicio"], t["fim"]) for t in trechos], video, sobrepor=sobrepor)
+    efeitos += sons("final", -ultimos)
+juntar([(t["inicio"], t["fim"]) for t in trechos], video, sobrepor=sobrepor, efeitos=efeitos)

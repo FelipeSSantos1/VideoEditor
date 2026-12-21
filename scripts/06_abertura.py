@@ -3,7 +3,7 @@ Prioridade: coluna "top" em momentos.tsv (1 = melhor); senão, maior nota.
 Janela de cada lance: começa em fala_inicio + abertura_offset (padrão -12 s: nesta live
 o lance aparece 10-20 s antes da fala do narrador)."""
 from config import *
-from render import gerar_musica, juntar, render_overlay
+from render import gerar_musica, juntar, render_overlay, sons
 
 momentos = carregar_momentos()
 top = sorted(momentos, key=lambda m: (m.get("top", 99), -m["nota"]))[:ABERTURA_TOP]
@@ -30,6 +30,11 @@ musica = None
 if MUSICA_ESTILO:                       # trilha nova a cada corrida, ~3 min (ACE-Step)
     print("  música (ACE-Step)", flush=True)
     musica = gerar_musica(proximo_livre(CORTES / "abertura_musica.wav"), ABERTURA_DUR + 2, int(INFO["data"]))
+# efeitos: os do SFX + um impacto quando o número do contador de lances bate (troca de lance)
+# e outro quando a pergunta do fim bate (tempos de overlays/abertura)
+extra = [("impacto", k * (d - XFADE) + 0.25) for k in range(1, n)]
+if INFO.get("pergunta", "").strip():
+    extra.append(("impacto", 25.9))
 # fade-in no áudio: o play não começa com o volume no máximo
 juntar(trechos, proximo_livre(SAIDA / "abertura_30s.mp4"), fade_fim=0.5, fade_ini=FADE_INICIO,
-       sobrepor=[(overlay, 0)], musica=musica)
+       sobrepor=[(overlay, 0)], musica=musica, efeitos=sons("abertura", 0, extra))
