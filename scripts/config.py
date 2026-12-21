@@ -74,6 +74,17 @@ MUSICA_BPM = 140
 MUSICA_LUFS = -19      # volume da música antes da mixagem (o jogo + narração ficam em ~-16)
 ACE_STEP = Path.home() / "Projects" / "Playground" / "ACE-Step-1.5"
 
+# Locução da abertura (fish.audio): o resumo do vídeo falado pelo narrador e pela comentarista da live.
+# As falas vêm de "locucao" no corrida.json (escrita no passo 4); sem ela, a abertura sai sem locução.
+# Cada fala é gerada numa chamada própria (o diálogo numa chamada só às vezes vira ruído).
+# Chave em FISH_API_KEY; se não estiver no ambiente, é lida de FISH_CHAVE_ARQUIVO (um `export` do zsh).
+LOCUCAO_VOZES = {"narrador": "560e05c0995141e08d3914d95a54792e",
+                 "comentarista": "78238cd2ec684ec3a7dd417320ee4b25"}
+LOCUCAO_MODELO = "s2.1-pro"
+LOCUCAO_PAUSA = 0.3      # s entre as falas
+LOCUCAO_LUFS = -14       # volume da locução (o resto da abertura abaixa enquanto ela fala)
+FISH_CHAVE_ARQUIVO = Path.home() / ".zshlocal"
+
 # PASSO 6b: Shorts (09_shorts.py), um por lance da abertura. Janela em s em volta do lance:
 SHORTS_ANTES = 4       # antes do começo do lance (o mesmo da abertura)
 SHORTS_DEPOIS = 2      # depois do fim da fala do narrador sobre ele

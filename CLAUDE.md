@@ -9,7 +9,7 @@ Para uma corrida nova, use a skill `/nova-corrida` (roteiro completo em `.claude
 - `assets/`: vinheta (`introdicao.MP4`), a versão convertida para 4K60 (`vinheta_4k60.mp4`, reaproveitada) e `sfx/` (efeitos sonoros CC0 das animações dos overlays; deixas em `SFX` no `config.py`).
 - `bin/yt-dlp_macos`: downloader.
 - `prompt_capa.md`: prompt da thumbnail (recebe a seção "Contexto para a capa" do youtube.md).
-- Ferramentas globais (instaladas uma vez): `python3` do Mac com `mlx-whisper`, `Pillow` e `ocrmac` (comando completo no README; o `pyobjc` precisa ser < 12) e `ffmpeg`, `node` e `uv` do Homebrew (o `node` roda o HyperFrames, que gera os overlays animados de `overlays/`; o `uv` roda o ACE-Step em `~/Projects/Playground/ACE-Step-1.5`, que gera a música da abertura). Rode sempre `python3 scripts/XX.py <pasta da corrida>`. Sem venv.
+- Ferramentas globais (instaladas uma vez): `python3` do Mac com `mlx-whisper`, `Pillow` e `ocrmac` (comando completo no README; o `pyobjc` precisa ser < 12) e `ffmpeg`, `node` e `uv` do Homebrew (o `node` roda o HyperFrames, que gera os overlays animados de `overlays/`; o `uv` roda o ACE-Step em `~/Projects/Playground/ACE-Step-1.5`, que gera a música da abertura). A locução da abertura sai do fish.audio (chave em `FISH_API_KEY` ou no `~/.zshlocal`). Rode sempre `python3 scripts/XX.py <pasta da corrida>`. Sem venv.
 - Cada corrida fica em `~/Documents/Streaming/<AAAAMMDD>/`. Durante a edição: `corrida.json`, `rawvideo.mp4` e `edicao/{transcricao,cortes,saida,logs}`. No fim (direto com `revisar=false`, o padrão; depois do OK com `revisar=true`): só `video_completo.mp4`, `youtube.md` e `shorts/`.
 
 ## Regras

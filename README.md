@@ -118,6 +118,7 @@ Para trocar a vinheta, substitua `assets/introdicao.MP4` e apague `assets/vinhet
   uv run acestep-download --dir ~/.cache/ace-step
   uv run acestep-download --dir ~/.cache/ace-step --model acestep-5Hz-lm-0.6B --skip-main
   ```
+- Chave da API do fish.audio (locução da abertura) em `FISH_API_KEY`. Se ela não estiver no ambiente, o 06 lê do `~/.zshlocal` (`export FISH_API_KEY="..."`). Nunca no repositório. As vozes do narrador e da comentarista ficam em `LOCUCAO_VOZES` no `config.py`.
 - `bin/yt-dlp_macos`. Se o download começar a falhar, atualize com `bin/yt-dlp_macos -U`.
 - `deno` (Homebrew). O yt-dlp usa o deno para resolver o desafio JavaScript do YouTube. Sem ele, o YouTube só devolve imagens e nenhum formato de vídeo (`Only images are available`):
   ```bash
